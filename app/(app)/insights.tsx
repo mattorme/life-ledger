@@ -1,13 +1,15 @@
 import { View, useWindowDimensions } from 'react-native';
 import { format } from 'date-fns';
 import { Screen } from '@/components/layout/Screen';
+import { DataState } from '@/features/metrics/DataState';
 import { Panel } from '@/components/ui/Panel';
 import { Text } from '@/components/ui/Text';
 import { ProvenanceBadge } from '@/components/ui/Badge';
 import { LineChart } from '@/components/charts/LineChart';
 import { toChartData } from '@/components/charts/scales';
 import { CorrelationList } from '@/features/dashboard/CorrelationList';
-import { seriesFor, useDashboard } from '@/features/dashboard/useDashboard';
+import { useDashboard } from '@/features/dashboard/useDashboard';
+import { useMetricData } from '@/features/metrics/MetricDataProvider';
 import { axisFormatFor, formatFor } from '@/features/dashboard/format';
 import { linearRegression, slopePValue } from '@/analytics/stats/regression';
 import { bucket } from '@/analytics/core/series';
@@ -28,7 +30,16 @@ interface TrendRow {
 }
 
 export default function InsightsScreen() {
+  return (
+    <DataState>
+      <InsightsScreenContent />
+    </DataState>
+  );
+}
+
+function InsightsScreenContent() {
   const d = useDashboard();
+  const { seriesFor } = useMetricData();
   const { theme } = useTheme();
   const { isCompact } = useBreakpoint();
   const { width } = useWindowDimensions();

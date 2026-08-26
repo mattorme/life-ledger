@@ -1,5 +1,5 @@
 import { daysBetween, shiftDays, todayLocal, type LocalDate } from '@/lib/date';
-import { seriesFor } from '@/features/dashboard/useDashboard';
+import type { SeriesFor } from '@/features/metrics/MetricDataProvider';
 import { describe } from '@/analytics/core/descriptive';
 import { getMetric } from '@/analytics/registry';
 
@@ -51,8 +51,15 @@ const statusFromLevel = (current: number, target: number): PaceStatus => {
   return 'at_risk';
 };
 
-/** Deterministic goal evaluation — the formulas specified in docs/05 §4. */
-export function evaluateGoal(goal: GoalDefinition, today: LocalDate = todayLocal()): GoalProgress {
+/**
+ * Deterministic goal evaluation — the formulas specified in docs/05 §4.
+ * `seriesFor` is injected rather than imported so this stays pure.
+ */
+export function evaluateGoal(
+  goal: GoalDefinition,
+  seriesFor: SeriesFor,
+  today: LocalDate = todayLocal(),
+): GoalProgress {
   const series = seriesFor(goal.metricSlug, { from: goal.startDate, to: today });
   const stats = describe(series);
 

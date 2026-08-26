@@ -2,13 +2,14 @@ import { useState } from 'react';
 import { Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 import { format } from 'date-fns';
 import { Screen } from '@/components/layout/Screen';
+import { DataState } from '@/features/metrics/DataState';
 import { Panel } from '@/components/ui/Panel';
 import { Text } from '@/components/ui/Text';
 import { Delta } from '@/components/ui/Delta';
 import { ProvenanceBadge } from '@/components/ui/Badge';
 import { LineChart } from '@/components/charts/LineChart';
 import { toChartData } from '@/components/charts/scales';
-import { seriesFor } from '@/features/dashboard/useDashboard';
+import { useMetricData } from '@/features/metrics/MetricDataProvider';
 import { axisFormatFor, formatFor } from '@/features/dashboard/format';
 import { METRICS, getMetric } from '@/analytics/registry';
 import { describe, headline } from '@/analytics/core/descriptive';
@@ -34,6 +35,15 @@ const PERIODS: readonly { key: Grain | 'all'; label: string; days: number }[] = 
 const SLUGS = Object.keys(METRICS);
 
 export default function StatsScreen() {
+  return (
+    <DataState>
+      <StatsScreenContent />
+    </DataState>
+  );
+}
+
+function StatsScreenContent() {
+  const { seriesFor } = useMetricData();
   const [slug, setSlug] = useState<string>('work.deep_work_s');
   const [periodIndex, setPeriodIndex] = useState(2);
   const { theme } = useTheme();
@@ -67,7 +77,9 @@ export default function StatsScreen() {
 
   // Baselines measured over the same elapsed span as the current period, so an
   // in-progress quarter is not compared against completed ones.
-  const baselines = historicalBaselines(metric, grain, calendarRange.from, today);
+  const baselines = historicalBaselines({
+    metric, seriesFor, grain, currentStart: calendarRange.from, today,
+  });
   const vsAverage = compare(currentPeriod, null, 'average', baselines.average);
   const vsBest = compare(currentPeriod, null, 'best', baselines.best);
 

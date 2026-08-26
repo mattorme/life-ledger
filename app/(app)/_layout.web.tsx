@@ -1,4 +1,4 @@
-import { Slot, usePathname, useRouter } from 'expo-router';
+import { Redirect, Slot, usePathname, useRouter } from 'expo-router';
 import { Pressable, View } from 'react-native';
 import {
   Activity, BarChart3, LayoutDashboard, Moon, Sun, Target, TrendingUp,
@@ -6,6 +6,8 @@ import {
 import { Text } from '@/components/ui/Text';
 import { useTheme } from '@/design/theme';
 import { useBreakpoint } from '@/hooks/useBreakpoint';
+import { useAuth } from '@/features/auth/AuthProvider';
+import { MetricDataProvider } from '@/features/metrics/MetricDataProvider';
 import { NAV_ITEMS } from '@/components/layout/nav';
 import { BottomNav } from '@/components/layout/BottomNav';
 
@@ -26,19 +28,26 @@ export default function WebAppLayout() {
   const router = useRouter();
   const { theme, preference, setPreference } = useTheme();
   const { isWide } = useBreakpoint();
+  const { session, isLoading } = useAuth();
+
+  if (isLoading) return <View className="flex-1 bg-bg-canvas" />;
+  if (!session) return <Redirect href="/sign-in" />;
 
   if (!isWide) {
     return (
-      <View className="flex-1 bg-bg-canvas">
-        <View className="flex-1">
-          <Slot />
+      <MetricDataProvider>
+        <View className="flex-1 bg-bg-canvas">
+          <View className="flex-1">
+            <Slot />
+          </View>
+          <BottomNav />
         </View>
-        <BottomNav />
-      </View>
+      </MetricDataProvider>
     );
   }
 
   return (
+    <MetricDataProvider>
     <View className="flex-1 flex-row bg-bg-sunken">
       <View className="w-[240px] border-r border-border-subtle bg-bg-surface px-3 py-4">
         <View className="mb-6 flex-row items-center gap-2 px-2">
@@ -108,5 +117,6 @@ export default function WebAppLayout() {
         <Slot />
       </View>
     </View>
+    </MetricDataProvider>
   );
 }

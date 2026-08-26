@@ -3,7 +3,7 @@ import {
   lastNDays, periodRange, priorPartialRange, shiftDays, todayLocal,
   type DateRange, type LocalDate,
 } from '@/lib/date';
-import { bucket, normalise } from '@/analytics/core/series';
+import { bucket } from '@/analytics/core/series';
 import { describe, headline } from '@/analytics/core/descriptive';
 import { rollingMean } from '@/analytics/core/rolling';
 import { computeStreaks } from '@/analytics/core/streaks';
@@ -11,14 +11,8 @@ import { compare, type Comparison } from '@/analytics/core/compare';
 import { correlate, adjustFDR, isNotable, strengthOf } from '@/analytics/stats/correlation';
 import { projectLinear, type ProjectionOutcome } from '@/analytics/projections/engine';
 import { getMetric } from '@/analytics/registry';
-import { seed } from '@/data/seed';
-import type { DailyRollup, Series } from '@/analytics/types';
-
-const rowsFor = (slug: string, range: DateRange): readonly DailyRollup[] =>
-  (seed().rollups[slug] ?? []).filter((r) => r.date >= range.from && r.date <= range.to);
-
-export const seriesFor = (slug: string, range: DateRange): Series =>
-  normalise(getMetric(slug), rowsFor(slug, range), range);
+import { useMetricData, type SeriesFor } from '@/features/metrics/MetricDataProvider';
+import type { Series } from '@/analytics/types';
 
 export interface HeadlineMetric {
   readonly slug: string;
@@ -84,6 +78,8 @@ const HEADLINES: readonly { slug: string; title: string }[] = [
  * Supabase changes this file's imports and nothing else.
  */
 export function useDashboard(today: LocalDate = todayLocal()): Dashboard {
+  const { seriesFor } = useMetricData();
+
   return useMemo(() => {
     const monthRange = periodRange(today, 'month');
     const priorRange = priorPartialRange(monthRange, 'month');
@@ -158,5 +154,8 @@ export function useDashboard(today: LocalDate = todayLocal()): Dashboard {
       netWorth: { current: headline(netWorthSeries), series: netWorthSeries },
       coverage: describe(seriesFor('work.hours_s', window90)).coverage,
     };
-  }, [today]);
+  }, [today, seriesFor]);
 }
+
+/** Re-exported so callers do not have to reach into the provider directly. */
+export type { SeriesFor };

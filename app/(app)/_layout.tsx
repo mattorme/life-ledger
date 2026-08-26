@@ -1,5 +1,8 @@
-import { Tabs } from 'expo-router';
+import { Redirect, Tabs } from 'expo-router';
 import type { ColorValue } from 'react-native';
+import { View } from 'react-native';
+import { useAuth } from '@/features/auth/AuthProvider';
+import { MetricDataProvider } from '@/features/metrics/MetricDataProvider';
 import { Activity, BarChart3, LayoutDashboard, Target, TrendingUp } from 'lucide-react-native';
 import { useThemeTokens } from '@/design/theme';
 
@@ -23,8 +26,13 @@ const TAB_ICONS = Object.fromEntries(
 /** Native shell: thumb-reachable bottom tabs over the same routes as web. */
 export default function NativeAppLayout() {
   const tokens = useThemeTokens();
+  const { session, isLoading } = useAuth();
+
+  if (isLoading) return <View className="flex-1 bg-bg-canvas" />;
+  if (!session) return <Redirect href="/sign-in" />;
 
   return (
+    <MetricDataProvider>
     <Tabs
       screenOptions={{
         headerShown: false,
@@ -46,5 +54,6 @@ export default function NativeAppLayout() {
       <Tabs.Screen name="goals" options={{ title: 'Goals', tabBarIcon: TAB_ICONS.goals }} />
       <Tabs.Screen name="insights" options={{ title: 'Insights', tabBarIcon: TAB_ICONS.insights }} />
     </Tabs>
+    </MetricDataProvider>
   );
 }

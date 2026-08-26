@@ -18,11 +18,12 @@ module.exports = [
     files: ['**/*.ts', '**/*.tsx'],
     rules: {
       // Architectural boundaries from docs/02-architecture.md §1.
+      // src/services is exempted below — that is where the client belongs.
       'no-restricted-imports': ['error', {
         patterns: [
           {
-            group: ['**/services/supabase*'],
-            message: 'Database access belongs in src/services, not in UI.',
+            group: ['**/services/supabase/client', '@supabase/supabase-js'],
+            message: 'Construct or use the Supabase client only inside src/services.',
           },
         ],
       }],
@@ -41,6 +42,11 @@ module.exports = [
   {
     files: ['tailwind.config.ts'],
     rules: { '@typescript-eslint/no-require-imports': 'off' },
+  },
+  {
+    // The service layer is the one place allowed to hold the database client.
+    files: ['src/services/**', 'scripts/**'],
+    rules: { 'no-restricted-imports': 'off' },
   },
   {
     // src/analytics must stay pure so it runs in Vitest, on device and in Edge Functions.

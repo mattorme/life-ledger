@@ -48,3 +48,11 @@ grant execute on function
 to authenticated;
 
 -- Anonymous gets nothing beyond schema usage: every screen is behind auth.
+
+-- service_role bypasses RLS but still needs table privileges. It is used only
+-- by Edge Functions and local tooling, never by the client, and the key never
+-- appears in the app bundle. See docs/08 §2.2.
+grant usage on schema public to service_role;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+grant all on all functions in schema public to service_role;

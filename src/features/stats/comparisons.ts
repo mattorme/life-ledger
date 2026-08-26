@@ -2,7 +2,7 @@ import {
   bucketStart, daysBetween, rangeOfDays, shiftDays, type Grain, type LocalDate,
 } from '@/lib/date';
 import { headline } from '@/analytics/core/descriptive';
-import { seriesFor } from '@/features/dashboard/useDashboard';
+import type { SeriesFor } from '@/features/metrics/MetricDataProvider';
 import type { MetricDefinition } from '@/analytics/types';
 
 export interface HistoricalBaselines {
@@ -22,13 +22,18 @@ export interface HistoricalBaselines {
  * docs/04-analytics-engine.md §4 applied to the average and best bases, not
  * just to the previous-period one.
  */
-export function historicalBaselines(
-  metric: MetricDefinition,
-  grain: Grain,
-  currentStart: LocalDate,
-  today: LocalDate,
-  lookbackDays = 540,
-): HistoricalBaselines {
+export interface BaselineOptions {
+  readonly metric: MetricDefinition;
+  readonly seriesFor: SeriesFor;
+  readonly grain: Grain;
+  readonly currentStart: LocalDate;
+  readonly today: LocalDate;
+  readonly lookbackDays?: number;
+}
+
+export function historicalBaselines({
+  metric, seriesFor, grain, currentStart, today, lookbackDays = 540,
+}: BaselineOptions): HistoricalBaselines {
   const elapsedDays = daysBetween(currentStart, today);
 
   // Walk back period by period, collecting each one's equivalent opening window.

@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 import { format } from 'date-fns';
 import { Screen } from '@/components/layout/Screen';
+import { DataState } from '@/features/metrics/DataState';
 import { Grid } from '@/components/layout/Grid';
 import { Panel } from '@/components/ui/Panel';
 import { Text } from '@/components/ui/Text';
@@ -13,6 +14,7 @@ import { getMetric } from '@/analytics/registry';
 import { palette } from '@/design/tokens';
 import { useTheme } from '@/design/theme';
 import { parseLocalDate, todayLocal } from '@/lib/date';
+import { useMetricData } from '@/features/metrics/MetricDataProvider';
 
 const STATUS_LABEL: Record<PaceStatus, string> = {
   ahead: 'Ahead of pace',
@@ -31,9 +33,18 @@ const STATUS_CLASS: Record<PaceStatus, string> = {
 };
 
 export default function GoalsScreen() {
+  return (
+    <DataState>
+      <GoalsScreenContent />
+    </DataState>
+  );
+}
+
+function GoalsScreenContent() {
   const today = todayLocal();
   const { theme } = useTheme();
-  const goals = SAMPLE_GOALS(today).map((g) => evaluateGoal(g, today));
+  const { seriesFor } = useMetricData();
+  const goals = SAMPLE_GOALS(today).map((g) => evaluateGoal(g, seriesFor, today));
 
   return (
     <Screen

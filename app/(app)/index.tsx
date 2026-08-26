@@ -1,6 +1,7 @@
 import { View, useWindowDimensions } from 'react-native';
 import { format } from 'date-fns';
 import { Screen } from '@/components/layout/Screen';
+import { DataState } from '@/features/metrics/DataState';
 import { Grid } from '@/components/layout/Grid';
 import { Panel } from '@/components/ui/Panel';
 import { Stat } from '@/components/ui/Stat';
@@ -21,6 +22,14 @@ import { CorrelationList } from '@/features/dashboard/CorrelationList';
 import { ProjectionPanel } from '@/features/dashboard/ProjectionPanel';
 
 export default function DashboardScreen() {
+  return (
+    <DataState>
+      <DashboardScreenContent />
+    </DataState>
+  );
+}
+
+function DashboardScreenContent() {
   const d = useDashboard();
   const { theme } = useTheme();
   const { isCompact } = useBreakpoint();
