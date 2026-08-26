@@ -34,6 +34,169 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_balances: {
+        Row: {
+          account_id: string
+          amount_minor: number
+          as_of_date: string
+          created_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          account_id: string
+          amount_minor: number
+          as_of_date: string
+          created_at?: string
+          id: string
+          user_id: string
+        }
+        Update: {
+          account_id?: string
+          amount_minor?: number
+          as_of_date?: string
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "account_balances_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "account_balances_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      accounts: {
+        Row: {
+          created_at: string
+          currency: string
+          id: string
+          is_active: boolean
+          is_liability: boolean
+          kind: Database["public"]["Enums"]["account_kind"]
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          currency?: string
+          id: string
+          is_active?: boolean
+          is_liability?: boolean
+          kind: Database["public"]["Enums"]["account_kind"]
+          name: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          currency?: string
+          id?: string
+          is_active?: boolean
+          is_liability?: boolean
+          kind?: Database["public"]["Enums"]["account_kind"]
+          name?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "accounts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_conversations: {
+        Row: {
+          created_at: string
+          id: string
+          title: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id: string
+          title?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          title?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_conversations_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_messages: {
+        Row: {
+          analytics_payload: Json | null
+          content: string
+          conversation_id: string
+          created_at: string
+          id: string
+          model: string | null
+          role: string
+          user_id: string
+        }
+        Insert: {
+          analytics_payload?: Json | null
+          content: string
+          conversation_id: string
+          created_at?: string
+          id: string
+          model?: string | null
+          role: string
+          user_id: string
+        }
+        Update: {
+          analytics_payload?: Json | null
+          content?: string
+          conversation_id?: string
+          created_at?: string
+          id?: string
+          model?: string | null
+          role?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "ai_conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_messages_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       audit_log: {
         Row: {
           after: Json | null
@@ -165,6 +328,62 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "clients_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      correlation_results: {
+        Row: {
+          computed_at: string
+          is_notable: boolean
+          lag_days: number
+          metric_a: string
+          metric_b: string
+          n: number
+          p_value: number | null
+          pearson_r: number | null
+          q_value: number | null
+          spearman_rho: number | null
+          user_id: string
+          window_end: string
+          window_start: string
+        }
+        Insert: {
+          computed_at?: string
+          is_notable?: boolean
+          lag_days?: number
+          metric_a: string
+          metric_b: string
+          n: number
+          p_value?: number | null
+          pearson_r?: number | null
+          q_value?: number | null
+          spearman_rho?: number | null
+          user_id: string
+          window_end: string
+          window_start: string
+        }
+        Update: {
+          computed_at?: string
+          is_notable?: boolean
+          lag_days?: number
+          metric_a?: string
+          metric_b?: string
+          n?: number
+          p_value?: number | null
+          pearson_r?: number | null
+          q_value?: number | null
+          spearman_rho?: number | null
+          user_id?: string
+          window_end?: string
+          window_start?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "correlation_results_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -467,6 +686,56 @@ export type Database = {
           },
           {
             foreignKeyName: "goals_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      insights: {
+        Row: {
+          body: string
+          created_at: string
+          dismissed_at: string | null
+          domain_ids: string[]
+          id: string
+          provenance: Database["public"]["Enums"]["insight_provenance"]
+          supporting: Json
+          title: string
+          user_id: string
+          valid_from: string
+          valid_to: string | null
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          dismissed_at?: string | null
+          domain_ids?: string[]
+          id: string
+          provenance: Database["public"]["Enums"]["insight_provenance"]
+          supporting?: Json
+          title: string
+          user_id: string
+          valid_from: string
+          valid_to?: string | null
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          dismissed_at?: string | null
+          domain_ids?: string[]
+          id?: string
+          provenance?: Database["public"]["Enums"]["insight_provenance"]
+          supporting?: Json
+          title?: string
+          user_id?: string
+          valid_from?: string
+          valid_to?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "insights_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -952,6 +1221,114 @@ export type Database = {
           },
         ]
       }
+      transaction_categories: {
+        Row: {
+          direction: string
+          id: string
+          name: string
+          user_id: string | null
+        }
+        Insert: {
+          direction: string
+          id: string
+          name: string
+          user_id?: string | null
+        }
+        Update: {
+          direction?: string
+          id?: string
+          name?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "transaction_categories_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      transactions: {
+        Row: {
+          account_id: string | null
+          amount_minor: number
+          base_amount_minor: number
+          category_id: string | null
+          created_at: string
+          currency: string
+          deleted_at: string | null
+          description: string | null
+          fx_rate_to_base: number
+          id: string
+          is_recurring: boolean
+          local_date: string
+          occurred_at: string
+          tz: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          account_id?: string | null
+          amount_minor: number
+          base_amount_minor: number
+          category_id?: string | null
+          created_at?: string
+          currency?: string
+          deleted_at?: string | null
+          description?: string | null
+          fx_rate_to_base?: number
+          id: string
+          is_recurring?: boolean
+          local_date: string
+          occurred_at: string
+          tz: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          account_id?: string | null
+          amount_minor?: number
+          base_amount_minor?: number
+          category_id?: string | null
+          created_at?: string
+          currency?: string
+          deleted_at?: string | null
+          description?: string | null
+          fx_rate_to_base?: number
+          id?: string
+          is_recurring?: boolean
+          local_date?: string
+          occurred_at?: string
+          tz?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "transactions_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transactions_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "transaction_categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transactions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       wellbeing_checkins: {
         Row: {
           created_at: string
@@ -1241,11 +1618,36 @@ export type Database = {
           total: number
         }[]
       }
+      get_paired_series: {
+        Args: {
+          p_from: string
+          p_metric_a: string
+          p_metric_b: string
+          p_to: string
+        }
+        Returns: {
+          local_date: string
+          value_a: number
+          value_b: number
+        }[]
+      }
       project_meal: { Args: { p_meal_id: string }; Returns: undefined }
+      project_net_worth: {
+        Args: { p_from: string; p_user_id: string }
+        Returns: undefined
+      }
       project_workout: { Args: { p_workout_id: string }; Returns: undefined }
       system_metric_id: { Args: { p_slug: string }; Returns: string }
     }
     Enums: {
+      account_kind:
+        | "cash"
+        | "savings"
+        | "investment"
+        | "superannuation"
+        | "property"
+        | "debt"
+        | "credit"
       goal_kind:
         | "cumulative_total"
         | "target_value"
@@ -1253,6 +1655,14 @@ export type Database = {
         | "streak"
         | "reduction"
       goal_status: "active" | "achieved" | "missed" | "paused" | "archived"
+      insight_provenance:
+        | "raw"
+        | "derived"
+        | "trend"
+        | "correlation"
+        | "projection"
+        | "goal"
+        | "ai_interpretation"
       measurement_source:
         | "manual"
         | "timer"
@@ -1406,6 +1816,15 @@ export const Constants = {
   },
   public: {
     Enums: {
+      account_kind: [
+        "cash",
+        "savings",
+        "investment",
+        "superannuation",
+        "property",
+        "debt",
+        "credit",
+      ],
       goal_kind: [
         "cumulative_total",
         "target_value",
@@ -1414,6 +1833,15 @@ export const Constants = {
         "reduction",
       ],
       goal_status: ["active", "achieved", "missed", "paused", "archived"],
+      insight_provenance: [
+        "raw",
+        "derived",
+        "trend",
+        "correlation",
+        "projection",
+        "goal",
+        "ai_interpretation",
+      ],
       measurement_source: [
         "manual",
         "timer",

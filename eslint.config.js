@@ -11,6 +11,7 @@ module.exports = [
       // Generated, not authored.
       'src/types/database.ts',
       'supabase/.temp/**',
+      'supabase/functions/**',
       'supabase/.branches/**',
     ],
   },

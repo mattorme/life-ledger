@@ -8,7 +8,6 @@ import { describe, headline } from '@/analytics/core/descriptive';
 import { rollingMean } from '@/analytics/core/rolling';
 import { computeStreaks } from '@/analytics/core/streaks';
 import { compare, type Comparison } from '@/analytics/core/compare';
-import { correlate, adjustFDR, isNotable, strengthOf } from '@/analytics/stats/correlation';
 import { projectLinear, type ProjectionOutcome } from '@/analytics/projections/engine';
 import { getMetric } from '@/analytics/registry';
 import { useMetricData, type SeriesFor } from '@/features/metrics/MetricDataProvider';
@@ -23,31 +22,6 @@ export interface HeadlineMetric {
   readonly domainId: string;
 }
 
-export interface CorrelationCard {
-  readonly aSlug: string;
-  readonly bSlug: string;
-  readonly aName: string;
-  readonly bName: string;
-  readonly n: number;
-  readonly r: number;
-  readonly strength: string;
-  readonly lagDays: number;
-  readonly notable: boolean;
-}
-
-const PAIRS: readonly (readonly [string, string, number])[] = [
-  ['sleep.duration_s', 'wellbeing.focus', 1],
-  ['sleep.duration_s', 'work.deep_work_s', 1],
-  ['sleep.duration_s', 'wellbeing.mood', 1],
-  ['fitness.workouts', 'wellbeing.mood', 0],
-  ['work.hours_s', 'wellbeing.focus', 0],
-  ['nutrition.protein_g', 'fitness.training_volume_g', 0],
-  ['nutrition.energy_kcal', 'fitness.body_mass_g', 0],
-  ['work.meeting_s', 'work.deep_work_s', 0],
-  ['learning.study_s', 'wellbeing.focus', 0],
-  ['work.hours_s', 'sleep.duration_s', 0],
-];
-
 export interface Dashboard {
   readonly today: LocalDate;
   readonly monthRange: DateRange;
@@ -58,7 +32,6 @@ export interface Dashboard {
   readonly sleepSeries: Series;
   readonly workoutHeatmap: Series;
   readonly streak: { current: number; longest: number };
-  readonly correlations: readonly CorrelationCard[];
   readonly netWorth: { current: number | null; series: Series };
   readonly coverage: number;
 }
@@ -116,27 +89,6 @@ export function useDashboard(today: LocalDate = todayLocal()): Dashboard {
 
     // Correlations over 180 days, with FDR control across the whole family
     // tested — see docs/04-analytics-engine.md §6.
-    const raw = PAIRS.map(([a, b, lag]) => ({
-      a, b, lag,
-      result: correlate(seriesFor(a, window180).points, seriesFor(b, window180).points, lag),
-    }));
-    const qValues = adjustFDR(raw.map((x) => x.result.pValue));
-
-    const correlations: CorrelationCard[] = raw
-      .map((x, i) => ({ ...x, q: qValues[i] ?? null }))
-      .filter((x) => x.result.sufficient && x.result.pearson !== null)
-      .map((x) => ({
-        aSlug: x.a,
-        bSlug: x.b,
-        aName: getMetric(x.a).displayName,
-        bName: getMetric(x.b).displayName,
-        n: x.result.n,
-        r: x.result.pearson as number,
-        strength: strengthOf(x.result.pearson as number),
-        lagDays: x.lag,
-        notable: isNotable(x.result, x.q),
-      }))
-      .sort((a, b) => Math.abs(b.r) - Math.abs(a.r));
 
     const netWorthSeries = seriesFor('finance.net_worth_minor', lastNDays(365, today));
 
@@ -150,7 +102,6 @@ export function useDashboard(today: LocalDate = todayLocal()): Dashboard {
       sleepSeries,
       workoutHeatmap,
       streak: { current: streak.current, longest: streak.longest },
-      correlations,
       netWorth: { current: headline(netWorthSeries), series: netWorthSeries },
       coverage: describe(seriesFor('work.hours_s', window90)).coverage,
     };

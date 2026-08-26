@@ -18,7 +18,6 @@ import { palette } from '@/design/tokens';
 import { useTheme } from '@/design/theme';
 import { useBreakpoint } from '@/hooks/useBreakpoint';
 import { formatRangeLabel, parseLocalDate } from '@/lib/date';
-import { CorrelationList } from '@/features/dashboard/CorrelationList';
 import { ProjectionPanel } from '@/features/dashboard/ProjectionPanel';
 
 export default function DashboardScreen() {
@@ -133,8 +132,6 @@ function DashboardScreenContent() {
       </View>
 
       <ProjectionPanel width={fullPanel} />
-
-      <CorrelationList correlations={d.correlations} />
     </Screen>
   );
 }

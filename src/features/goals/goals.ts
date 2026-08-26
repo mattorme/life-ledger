@@ -1,7 +1,6 @@
 import { daysBetween, shiftDays, todayLocal, type LocalDate } from '@/lib/date';
 import type { SeriesFor } from '@/features/metrics/MetricDataProvider';
 import { describe } from '@/analytics/core/descriptive';
-import { getMetric } from '@/analytics/registry';
 
 export type GoalKind = 'cumulative_total' | 'target_value' | 'daily_average';
 export type PaceStatus = 'ahead' | 'on_track' | 'behind' | 'at_risk' | 'achieved';
@@ -101,35 +100,3 @@ export function evaluateGoal(
     daysElapsed,
   };
 }
-
-const yearStart = (today: LocalDate): LocalDate => `${today.slice(0, 4)}-01-01`;
-const yearEnd = (today: LocalDate): LocalDate => `${today.slice(0, 4)}-12-31`;
-
-export const SAMPLE_GOALS = (today: LocalDate = todayLocal()): readonly GoalDefinition[] => [
-  {
-    id: 'deep-work-500', title: 'Log 500 hours of deep work this year',
-    metricSlug: 'work.deep_work_s', kind: 'cumulative_total',
-    targetValue: 500 * 3600, baselineValue: 0,
-    startDate: yearStart(today), deadline: yearEnd(today),
-  },
-  {
-    id: 'workouts-150', title: 'Complete 150 workouts this year',
-    metricSlug: 'fitness.workouts', kind: 'cumulative_total',
-    targetValue: 150, baselineValue: 0,
-    startDate: yearStart(today), deadline: yearEnd(today),
-  },
-  {
-    id: 'study-300', title: 'Study 300 hours this year',
-    metricSlug: 'learning.study_s', kind: 'cumulative_total',
-    targetValue: 300 * 3600, baselineValue: 0,
-    startDate: yearStart(today), deadline: yearEnd(today),
-  },
-  {
-    id: 'sleep-avg', title: 'Average 7.5 hours of sleep',
-    metricSlug: 'sleep.duration_s', kind: 'daily_average',
-    targetValue: 7.5 * 3600, baselineValue: 6 * 3600,
-    startDate: yearStart(today), deadline: yearEnd(today),
-  },
-];
-
-export { getMetric };

@@ -127,8 +127,40 @@ export function strengthOf(r: number): Strength {
   return 'strong';
 }
 
-export const isNotable = (r: CorrelationResult, qValue: number | null): boolean =>
+/**
+ * Pairs where one metric is derived from the other, or where both are slices
+ * of the same total. Their correlation is arithmetic, not a finding — income
+ * accrued IS billable hours times a rate, so r ~ 1 says nothing about the
+ * user's life. Presenting these as discoveries devalues the real ones.
+ */
+const STRUCTURAL_PAIRS: readonly (readonly [string, string])[] = [
+  ['work.hours_s', 'work.billable_s'],
+  ['work.hours_s', 'work.deep_work_s'],
+  ['work.hours_s', 'work.meeting_s'],
+  ['work.hours_s', 'work.income_accrued_minor'],
+  ['work.billable_s', 'work.income_accrued_minor'],
+  ['work.billable_s', 'work.deep_work_s'],
+  ['work.billable_s', 'work.meeting_s'],
+  ['work.deep_work_s', 'work.meeting_s'],
+  ['work.deep_work_s', 'work.income_accrued_minor'],
+  ['work.meeting_s', 'work.income_accrued_minor'],
+  ['fitness.workouts', 'fitness.training_volume_g'],
+  ['nutrition.energy_kcal', 'nutrition.protein_g'],
+];
+
+export function isStructuralPair(a: string, b: string): boolean {
+  return STRUCTURAL_PAIRS.some(
+    ([x, y]) => (x === a && y === b) || (x === b && y === a),
+  );
+}
+
+export const isNotable = (
+  r: CorrelationResult,
+  qValue: number | null,
+  pair?: { readonly a: string; readonly b: string },
+): boolean =>
   r.sufficient &&
+  !(pair && isStructuralPair(pair.a, pair.b)) &&
   r.n >= MIN_PAIRS_NOTABLE &&
   r.pearson !== null &&
   Math.abs(r.pearson) >= MIN_ABS_R_NOTABLE &&

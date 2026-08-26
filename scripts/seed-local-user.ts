@@ -92,6 +92,36 @@ async function main(): Promise<void> {
     process.stdout.write(`\r  ${Math.min(i + BATCH, rows.length)}/${rows.length}`);
   }
 
+  // A few goals so the Goals screen has something to evaluate.
+  const year = todayLocal().slice(0, 4);
+  const goalSpecs = [
+    ['Log 500 hours of deep work this year', 'work.deep_work_s', 'cumulative_total', 500 * 3600],
+    ['Complete 150 workouts this year', 'fitness.workouts', 'cumulative_total', 150],
+    ['Study 300 hours this year', 'learning.study_s', 'cumulative_total', 300 * 3600],
+    ['Average 7.5 hours of sleep', 'sleep.duration_s', 'daily_average', 7.5 * 3600],
+  ] as const;
+
+  await admin.from('goals').delete().eq('user_id', userId);
+  const { error: goalError } = await admin.from('goals').insert(
+    goalSpecs.flatMap(([title, slug, kind, target]) => {
+      const metricId = idBySlug.get(slug);
+      if (!metricId) return [];
+      return [{
+        id: crypto.randomUUID(),
+        user_id: userId,
+        metric_id: metricId,
+        kind,
+        title,
+        target_value: target,
+        baseline_value: kind === 'daily_average' ? 6 * 3600 : 0,
+        start_date: `${year}-01-01`,
+        deadline: `${year}-12-31`,
+      }];
+    }),
+  );
+  if (goalError) throw goalError;
+  console.log(`  ${goalSpecs.length} goals created`);
+
   const { count } = await admin
     .from('daily_metric_rollups')
     .select('*', { count: 'exact', head: true })

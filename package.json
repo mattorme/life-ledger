@@ -15,7 +15,8 @@
     "test:coverage": "vitest run --coverage",
     "gen:theme": "node scripts/generate-theme-css.mjs",
     "check:deps": "expo install --check",
-    "verify": "npm run typecheck && npm run lint && npm run test && npm run check:deps"
+    "verify": "npm run typecheck && npm run lint && npm run test && npm run check:deps && node scripts/sync-edge-analytics.mjs --check",
+    "sync:edge": "node scripts/sync-edge-analytics.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.1",

@@ -10,5 +10,8 @@ export const queryKeys = {
   series: (slugs: readonly string[], range: DateRange) =>
     [...queryKeys.metrics, 'series', [...slugs].sort().join(','), range.from, range.to] as const,
   goals: ['goals'] as const,
+  goalList: () => [...queryKeys.goals, 'list'] as const,
+  correlations: ['correlations'] as const,
+  insights: ['insights'] as const,
   entries: ['entries'] as const,
 };

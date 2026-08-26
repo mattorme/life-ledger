@@ -7,7 +7,7 @@ import { Text } from '@/components/ui/Text';
 import { ProvenanceBadge } from '@/components/ui/Badge';
 import { LineChart } from '@/components/charts/LineChart';
 import { toChartData } from '@/components/charts/scales';
-import { CorrelationList } from '@/features/dashboard/CorrelationList';
+import { CorrelationExplorer } from '@/features/insights/CorrelationExplorer';
 import { useDashboard } from '@/features/dashboard/useDashboard';
 import { useMetricData } from '@/features/metrics/MetricDataProvider';
 import { axisFormatFor, formatFor } from '@/features/dashboard/format';
@@ -134,7 +134,7 @@ function InsightsScreenContent() {
         </Panel>
       </View>
 
-      <CorrelationList correlations={d.correlations} />
+      <CorrelationExplorer width={chartWidth} />
 
       <View className="mt-3">
         <Panel title="What this page is not">

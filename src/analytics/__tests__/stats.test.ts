@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { array, assert, integer, property } from 'fast-check';
 import { linearRegression, slopePValue } from '../stats/regression';
-import { adjustFDR, correlate, isNotable, strengthOf, MIN_PAIRS_TO_DISPLAY } from '../stats/correlation';
+import {
+  adjustFDR, correlate, isNotable, isStructuralPair, strengthOf, MIN_PAIRS_TO_DISPLAY,
+} from '../stats/correlation';
 import type { Point } from '../types';
+
+const rising40 = Array.from({ length: 40 }, (_, i) => i);
 
 const points = (values: readonly (number | null)[]): Point[] =>
   values.map((v, i) => ({
@@ -158,5 +162,26 @@ describe('strength and notability', () => {
     expect(isNotable(strong, 0.9)).toBe(false);      // fails q
     expect(isNotable({ ...strong, n: 25 }, 0.001)).toBe(false); // fails n
     expect(isNotable({ ...strong, pearson: 0.1 }, 0.001)).toBe(false); // fails effect size
+  });
+});
+
+describe('structural pairs', () => {
+  it('recognises arithmetic relationships in both orders', () => {
+    expect(isStructuralPair('work.billable_s', 'work.income_accrued_minor')).toBe(true);
+    expect(isStructuralPair('work.income_accrued_minor', 'work.billable_s')).toBe(true);
+    expect(isStructuralPair('fitness.workouts', 'fitness.training_volume_g')).toBe(true);
+  });
+
+  it('leaves genuine cross-domain pairs alone', () => {
+    expect(isStructuralPair('sleep.duration_s', 'work.deep_work_s')).toBe(false);
+    expect(isStructuralPair('nutrition.protein_g', 'fitness.training_volume_g')).toBe(false);
+  });
+
+  it('never marks a structural pair notable, however strong', () => {
+    const perfect = correlate(points(rising40), points(rising40));
+    expect(isNotable(perfect, 0.0001)).toBe(true);
+    expect(
+      isNotable(perfect, 0.0001, { a: 'work.billable_s', b: 'work.income_accrued_minor' }),
+    ).toBe(false);
   });
 });
