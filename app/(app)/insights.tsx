@@ -8,6 +8,7 @@ import { ProvenanceBadge } from '@/components/ui/Badge';
 import { LineChart } from '@/components/charts/LineChart';
 import { toChartData } from '@/components/charts/scales';
 import { CorrelationExplorer } from '@/features/insights/CorrelationExplorer';
+import { InsightList } from '@/features/insights/InsightList';
 import { useDashboard } from '@/features/dashboard/useDashboard';
 import { useMetricData } from '@/features/metrics/MetricDataProvider';
 import { axisFormatFor, formatFor } from '@/features/dashboard/format';
@@ -73,6 +74,10 @@ function InsightsScreenContent() {
       title="Insights"
       subtitle="Trends and relationships derived from your history — not advice"
     >
+      <View className="mb-3">
+        <InsightList />
+      </View>
+
       <View className="mb-3">
         <Panel
           title="Sleep — last 90 days"

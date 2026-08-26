@@ -27,27 +27,103 @@ const addExtensions = (source) =>
 const FILES = [
   { from: 'src/analytics/stats/correlation.ts', to: 'stats/correlation.ts' },
   { from: 'src/analytics/stats/regression.ts', to: 'stats/regression.ts' },
+  { from: 'src/analytics/core/descriptive.ts', to: 'core/descriptive.ts' },
+  { from: 'src/analytics/core/series.ts', to: 'core/series.ts' },
+  { from: 'src/analytics/ai/verify.ts', to: 'verify.ts' },
 ];
 
 // A minimal, self-contained stand-in for the app's types module, which pulls
 // in date helpers the function does not need.
 const TYPES_SHIM = `${HEADER}
 export type LocalDate = string;
+export type Grain = 'day' | 'week' | 'month' | 'quarter' | 'year';
+
+export type Aggregation = 'sum' | 'avg' | 'last' | 'max' | 'min';
+export type MissingPolicy = 'zero' | 'carry_forward' | 'gap';
 
 export interface Point {
   readonly date: LocalDate;
   readonly value: number | null;
   readonly n: number;
 }
+
+export interface MetricDefinition {
+  readonly slug: string;
+  readonly domainId: string;
+  readonly displayName: string;
+  readonly valueType: string;
+  readonly canonicalUnit: string;
+  readonly dailyAggregation: Aggregation;
+  readonly periodAggregation: Aggregation;
+  readonly direction: string;
+  readonly missingPolicy: MissingPolicy;
+  readonly displayPrecision: number;
+  readonly correlatable: boolean;
+}
+
+export interface Series {
+  readonly metric: MetricDefinition;
+  readonly grain: Grain;
+  readonly points: readonly Point[];
+  readonly coverage: number;
+}
+
+export interface DailyRollup {
+  readonly metricSlug: string;
+  readonly date: LocalDate;
+  readonly total: number;
+  readonly n: number;
+  readonly mean: number;
+  readonly min: number;
+  readonly max: number;
+  readonly last: number;
+}
+
+export interface DateRange {
+  readonly from: LocalDate;
+  readonly to: LocalDate;
+}
 `;
 
-const outputs = new Map([['types.ts', TYPES_SHIM]]);
+const DATE_SHIM = `${HEADER}
+import type { Grain, LocalDate } from './types.ts';
+
+export const rangeOfDays = (from: LocalDate, to: LocalDate): LocalDate[] => {
+  const out: LocalDate[] = [];
+  for (let t = Date.parse(from); t <= Date.parse(to); t += 86_400_000) {
+    out.push(new Date(t).toISOString().slice(0, 10));
+  }
+  return out;
+};
+
+export function bucketStart(d: LocalDate, grain: Grain): LocalDate {
+  const date = new Date(d + 'T00:00:00Z');
+  switch (grain) {
+    case 'day': return d;
+    case 'week': {
+      const shift = (date.getUTCDay() + 6) % 7;   // ISO weeks start Monday
+      date.setUTCDate(date.getUTCDate() - shift);
+      return date.toISOString().slice(0, 10);
+    }
+    case 'month': return d.slice(0, 8) + '01';
+    case 'quarter': {
+      const q = Math.floor(date.getUTCMonth() / 3) * 3;
+      return \`\${d.slice(0, 5)}\${String(q + 1).padStart(2, '0')}-01\`;
+    }
+    case 'year': return d.slice(0, 5) + '01-01';
+  }
+}
+`;
+
+const outputs = new Map([['types.ts', TYPES_SHIM], ['date.ts', DATE_SHIM]]);
 
 for (const file of FILES) {
   const source = readFileSync(join(root, file.from), 'utf8');
   const depth = file.to.split('/').length - 1;
   const prefix = depth > 0 ? '../'.repeat(depth) : './';
-  const rewritten = addExtensions(source).replace(/from '\.\.\/types(\.ts)?'/g, `from '${prefix}types.ts'`);
+  const rewritten = addExtensions(source)
+    .replace(/from '\.\.\/types(\.ts)?'/g, `from '${prefix}types.ts'`)
+    .replace(/from '@\/lib\/date(\.ts)?'/g, `from '${prefix}date.ts'`);
   outputs.set(file.to, HEADER + rewritten);
 }
 

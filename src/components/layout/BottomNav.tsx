@@ -1,7 +1,9 @@
 import { Pressable, View } from 'react-native';
 import { usePathname, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Activity, BarChart3, LayoutDashboard, Target, TrendingUp, Wallet } from 'lucide-react-native';
+import {
+  Activity, BarChart3, LayoutDashboard, Sparkles, Target, TrendingUp, Wallet,
+} from 'lucide-react-native';
 import { Text } from '@/components/ui/Text';
 import { useThemeTokens } from '@/design/theme';
 import { NAV_ITEMS } from './nav';
@@ -13,6 +15,7 @@ const ICONS = {
   goals: Target,
   insights: TrendingUp,
   finance: Wallet,
+  ask: Sparkles,
 } as const;
 
 /**
