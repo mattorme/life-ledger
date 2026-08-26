@@ -59,6 +59,9 @@ export default function NativeAppLayout() {
       <Tabs.Screen name="goals" options={{ title: 'Goals', tabBarIcon: TAB_ICONS.goals }} />
       <Tabs.Screen name="insights" options={{ title: 'Insights', tabBarIcon: TAB_ICONS.insights }} />
       <Tabs.Screen name="ask" options={{ title: 'Ask', tabBarIcon: TAB_ICONS.ask }} />
+      {/* Reachable by route, but not worth a tab slot on a phone. */}
+      <Tabs.Screen name="settings" options={{ href: null }} />
+      <Tabs.Screen name="gallery" options={{ href: null }} />
     </Tabs>
     </MetricDataProvider>
   );

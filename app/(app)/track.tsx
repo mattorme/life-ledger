@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { Play, Square, Plus, Dumbbell, Utensils, Zap } from 'lucide-react-native';
+import { Play, Square, Plus, Dumbbell, Utensils, Zap, Languages, Briefcase } from 'lucide-react-native';
 import { Screen } from '@/components/layout/Screen';
 import { WorkoutLogger } from '@/features/fitness/WorkoutLogger';
 import { MealLogger } from '@/features/nutrition/MealLogger';
+import { LanguagesPanel } from '@/features/languages/LanguagesPanel';
+import { ProjectsPanel } from '@/features/work/ProjectsPanel';
 import { Grid } from '@/components/layout/Grid';
 import { Panel } from '@/components/ui/Panel';
 import { Text } from '@/components/ui/Text';
@@ -43,12 +45,14 @@ const QUICK: readonly { key: string; label: string; domain: DomainId; action: Qu
   { key: 'study30', label: '30m study', domain: 'learning', action: { kind: 'study', seconds: 1800 } },
 ];
 
-type TrackMode = 'quick' | 'workout' | 'meal';
+type TrackMode = 'quick' | 'work' | 'workout' | 'meal' | 'language';
 
 const MODES: readonly { key: TrackMode; label: string; Icon: typeof Zap }[] = [
   { key: 'quick', label: 'Quick', Icon: Zap },
+  { key: 'work', label: 'Work', Icon: Briefcase },
   { key: 'workout', label: 'Workout', Icon: Dumbbell },
   { key: 'meal', label: 'Meal', Icon: Utensils },
+  { key: 'language', label: 'Language', Icon: Languages },
 ];
 
 export default function TrackScreen() {
@@ -119,8 +123,10 @@ export default function TrackScreen() {
         })}
       </View>
 
+      {mode === 'work' && <ProjectsPanel />}
       {mode === 'workout' && <WorkoutLogger />}
       {mode === 'meal' && <MealLogger />}
+      {mode === 'language' && <LanguagesPanel />}
 
       {mode === 'quick' && (
       <>

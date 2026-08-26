@@ -2,6 +2,7 @@ import { scaleLinear, scaleTime } from 'd3-scale';
 import { area, line, curveMonotoneX } from 'd3-shape';
 import { parseLocalDate, type LocalDate } from '@/lib/date';
 import type { Point } from '@/analytics/types';
+import { lttb } from '@/analytics/core/downsample';
 
 export interface ChartDatum {
   readonly date: LocalDate;
@@ -136,20 +137,8 @@ export const toChartData = (points: readonly Point[]): ChartDatum[] =>
   points.map((p) => ({ date: p.date, value: p.value }));
 
 /**
- * Bucketing keeps a multi-year daily series interactive on a phone.
- * LTTB is Phase 13; this carries the first couple of years. See docs/08 S3.
+ * Keeps a multi-year daily series interactive on a phone while preserving the
+ * peaks a user is actually looking for. See docs/08 S3.
  */
-export function downsample(data: readonly ChartDatum[], maxPoints = 400): ChartDatum[] {
-  if (data.length <= maxPoints) return [...data];
-  const stride = Math.ceil(data.length / maxPoints);
-  const out: ChartDatum[] = [];
-  for (let i = 0; i < data.length; i += stride) {
-    const slice = data.slice(i, i + stride);
-    const values = slice.flatMap((d) => (d.value === null ? [] : [d.value]));
-    out.push({
-      date: slice[0]!.date,
-      value: values.length ? values.reduce((a, b) => a + b, 0) / values.length : null,
-    });
-  }
-  return out;
-}
+export const downsample = (data: readonly ChartDatum[], maxPoints = 400): ChartDatum[] =>
+  lttb(data, maxPoints) as ChartDatum[];

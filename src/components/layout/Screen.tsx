@@ -5,8 +5,8 @@ import { Text } from '@/components/ui/Text';
 
 export interface ScreenProps {
   readonly title: string;
-  readonly subtitle?: string;
-  readonly actions?: React.ReactNode;
+  readonly subtitle?: string | undefined;
+  readonly actions?: React.ReactNode | undefined;
   readonly children: React.ReactNode;
 }
 

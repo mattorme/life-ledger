@@ -1,7 +1,7 @@
 import { Redirect, Slot, usePathname, useRouter } from 'expo-router';
 import { Pressable, View } from 'react-native';
 import {
-  Activity, BarChart3, LayoutDashboard, Moon, Sun, Sparkles, Target, TrendingUp, Wallet,
+  Activity, BarChart3, LayoutDashboard, Moon, Sun, Settings, Sparkles, Target, TrendingUp, Wallet,
 } from 'lucide-react-native';
 import { Text } from '@/components/ui/Text';
 import { useTheme } from '@/design/theme';
@@ -10,6 +10,7 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { MetricDataProvider } from '@/features/metrics/MetricDataProvider';
 import { NAV_ITEMS } from '@/components/layout/nav';
 import { BottomNav } from '@/components/layout/BottomNav';
+import { CommandPalette } from '@/features/command/CommandPalette';
 
 const ICONS = {
   dashboard: LayoutDashboard,
@@ -81,6 +82,26 @@ export default function WebAppLayout() {
           );
         })}
 
+        <Pressable
+          onPress={() => router.push('/settings' as never)}
+          accessibilityRole="link"
+          className={`mb-0.5 flex-row items-center gap-3 rounded-md px-3 py-2 ${
+            pathname.startsWith('/settings') ? 'bg-brand-muted' : ''
+          }`}
+        >
+          <Settings
+            size={16}
+            color={pathname.startsWith('/settings') ? '#3B82F6' : '#64748B'}
+            strokeWidth={2}
+          />
+          <Text
+            variant="label"
+            className={pathname.startsWith('/settings') ? 'text-brand-primary' : 'text-text-secondary'}
+          >
+            Settings
+          </Text>
+        </Pressable>
+
         <View className="mt-auto gap-1 border-t border-border-subtle pt-3">
           <Text variant="micro" className="px-3 pb-1 text-text-tertiary">Theme</Text>
           <View className="flex-row gap-1 px-2">
@@ -112,12 +133,16 @@ export default function WebAppLayout() {
           <Text variant="micro" className="px-3 pt-2 text-text-tertiary">
             {theme} · AUD · Melbourne
           </Text>
+          <Text variant="micro" className="px-3 pt-1 text-text-tertiary">
+            ⌘K to jump
+          </Text>
         </View>
       </View>
 
       <View className="flex-1">
         <Slot />
       </View>
+      <CommandPalette />
     </View>
     </MetricDataProvider>
   );

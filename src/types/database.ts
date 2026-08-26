@@ -743,6 +743,157 @@ export type Database = {
           },
         ]
       }
+      integration_connections: {
+        Row: {
+          config: Json
+          created_at: string
+          id: string
+          last_error: string | null
+          last_synced_at: string | null
+          provider_id: string
+          status: Database["public"]["Enums"]["integration_status"]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          config?: Json
+          created_at?: string
+          id: string
+          last_error?: string | null
+          last_synced_at?: string | null
+          provider_id: string
+          status?: Database["public"]["Enums"]["integration_status"]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          config?: Json
+          created_at?: string
+          id?: string
+          last_error?: string | null
+          last_synced_at?: string | null
+          provider_id?: string
+          status?: Database["public"]["Enums"]["integration_status"]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "integration_connections_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      language_sessions: {
+        Row: {
+          created_at: string
+          deleted_at: string | null
+          duration_s: number
+          ended_at: string
+          id: string
+          language_id: string
+          local_date: string
+          note: string | null
+          skill: Database["public"]["Enums"]["language_skill"]
+          started_at: string
+          tz: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          deleted_at?: string | null
+          duration_s?: number
+          ended_at: string
+          id: string
+          language_id: string
+          local_date: string
+          note?: string | null
+          skill: Database["public"]["Enums"]["language_skill"]
+          started_at: string
+          tz: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          deleted_at?: string | null
+          duration_s?: number
+          ended_at?: string
+          id?: string
+          language_id?: string
+          local_date?: string
+          note?: string | null
+          skill?: Database["public"]["Enums"]["language_skill"]
+          started_at?: string
+          tz?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "language_sessions_language_id_fkey"
+            columns: ["language_id"]
+            isOneToOne: false
+            referencedRelation: "languages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "language_sessions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      languages: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean
+          name: string
+          started_on: string
+          starting_level: Database["public"]["Enums"]["cefr_level"] | null
+          target_level: Database["public"]["Enums"]["cefr_level"] | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id: string
+          is_active?: boolean
+          name: string
+          started_on?: string
+          starting_level?: Database["public"]["Enums"]["cefr_level"] | null
+          target_level?: Database["public"]["Enums"]["cefr_level"] | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+          started_on?: string
+          starting_level?: Database["public"]["Enums"]["cefr_level"] | null
+          target_level?: Database["public"]["Enums"]["cefr_level"] | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "languages_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       meal_items: {
         Row: {
           created_at: string
@@ -970,6 +1121,54 @@ export type Database = {
           },
           {
             foreignKeyName: "metric_definitions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      proficiency_assessments: {
+        Row: {
+          as_of_date: string
+          created_at: string
+          id: string
+          language_id: string
+          level: Database["public"]["Enums"]["cefr_level"]
+          note: string | null
+          source: string
+          user_id: string
+        }
+        Insert: {
+          as_of_date: string
+          created_at?: string
+          id: string
+          language_id: string
+          level: Database["public"]["Enums"]["cefr_level"]
+          note?: string | null
+          source: string
+          user_id: string
+        }
+        Update: {
+          as_of_date?: string
+          created_at?: string
+          id?: string
+          language_id?: string
+          level?: Database["public"]["Enums"]["cefr_level"]
+          note?: string | null
+          source?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "proficiency_assessments_language_id_fkey"
+            columns: ["language_id"]
+            isOneToOne: false
+            referencedRelation: "languages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "proficiency_assessments_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -1221,6 +1420,60 @@ export type Database = {
           },
         ]
       }
+      sync_runs: {
+        Row: {
+          connection_id: string
+          created_at: string
+          error: string | null
+          finished_at: string | null
+          id: string
+          rows_applied: number
+          rows_fetched: number
+          rows_skipped: number
+          started_at: string
+          user_id: string
+        }
+        Insert: {
+          connection_id: string
+          created_at?: string
+          error?: string | null
+          finished_at?: string | null
+          id: string
+          rows_applied?: number
+          rows_fetched?: number
+          rows_skipped?: number
+          started_at?: string
+          user_id: string
+        }
+        Update: {
+          connection_id?: string
+          created_at?: string
+          error?: string | null
+          finished_at?: string | null
+          id?: string
+          rows_applied?: number
+          rows_fetched?: number
+          rows_skipped?: number
+          started_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sync_runs_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: false
+            referencedRelation: "integration_connections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sync_runs_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       transaction_categories: {
         Row: {
           direction: string
@@ -1322,6 +1575,48 @@ export type Database = {
           },
           {
             foreignKeyName: "transactions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vocabulary_snapshots: {
+        Row: {
+          as_of_date: string
+          created_at: string
+          id: string
+          known_words: number
+          language_id: string
+          user_id: string
+        }
+        Insert: {
+          as_of_date: string
+          created_at?: string
+          id: string
+          known_words: number
+          language_id: string
+          user_id: string
+        }
+        Update: {
+          as_of_date?: string
+          created_at?: string
+          id?: string
+          known_words?: number
+          language_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vocabulary_snapshots_language_id_fkey"
+            columns: ["language_id"]
+            isOneToOne: false
+            referencedRelation: "languages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vocabulary_snapshots_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -1605,6 +1900,17 @@ export type Database = {
           value_type: Database["public"]["Enums"]["metric_value_type"]
         }[]
       }
+      get_metric_coverage: {
+        Args: never
+        Returns: {
+          canonical_unit: string
+          display_name: string
+          first_date: string
+          last_date: string
+          logged_days: number
+          metric_slug: string
+        }[]
+      }
       get_metric_series: {
         Args: { p_from: string; p_slugs: string[]; p_to: string }
         Returns: {
@@ -1648,6 +1954,7 @@ export type Database = {
         | "property"
         | "debt"
         | "credit"
+      cefr_level: "A1" | "A2" | "B1" | "B2" | "C1" | "C2"
       goal_kind:
         | "cumulative_total"
         | "target_value"
@@ -1663,6 +1970,14 @@ export type Database = {
         | "projection"
         | "goal"
         | "ai_interpretation"
+      integration_status: "connected" | "error" | "disconnected"
+      language_skill:
+        | "listening"
+        | "speaking"
+        | "reading"
+        | "writing"
+        | "vocabulary"
+        | "grammar"
       measurement_source:
         | "manual"
         | "timer"
@@ -1825,6 +2140,7 @@ export const Constants = {
         "debt",
         "credit",
       ],
+      cefr_level: ["A1", "A2", "B1", "B2", "C1", "C2"],
       goal_kind: [
         "cumulative_total",
         "target_value",
@@ -1841,6 +2157,15 @@ export const Constants = {
         "projection",
         "goal",
         "ai_interpretation",
+      ],
+      integration_status: ["connected", "error", "disconnected"],
+      language_skill: [
+        "listening",
+        "speaking",
+        "reading",
+        "writing",
+        "vocabulary",
+        "grammar",
       ],
       measurement_source: [
         "manual",
