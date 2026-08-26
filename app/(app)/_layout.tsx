@@ -11,16 +11,18 @@ const ICONS = {
   insights: TrendingUp,
 } as const;
 
+const TAB_ICONS = Object.fromEntries(
+  Object.entries(ICONS).map(([name, Icon]) => [
+    name,
+    function TabIcon({ color, size }: { color: ColorValue; size: number }) {
+      return <Icon color={String(color)} size={size} strokeWidth={2} />;
+    },
+  ]),
+) as Record<keyof typeof ICONS, (p: { color: ColorValue; size: number }) => React.ReactElement>;
+
 /** Native shell: thumb-reachable bottom tabs over the same routes as web. */
 export default function NativeAppLayout() {
   const tokens = useThemeTokens();
-
-  const icon =
-    (name: keyof typeof ICONS) =>
-    ({ color, size }: { color: ColorValue; size: number }) => {
-      const Icon = ICONS[name];
-      return <Icon color={String(color)} size={size} strokeWidth={2} />;
-    };
 
   return (
     <Tabs
@@ -38,11 +40,11 @@ export default function NativeAppLayout() {
         sceneStyle: { backgroundColor: tokens['bg-canvas'] as string },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'Dashboard', tabBarIcon: icon('index') }} />
-      <Tabs.Screen name="stats" options={{ title: 'Stats', tabBarIcon: icon('stats') }} />
-      <Tabs.Screen name="track" options={{ title: 'Track', tabBarIcon: icon('track') }} />
-      <Tabs.Screen name="goals" options={{ title: 'Goals', tabBarIcon: icon('goals') }} />
-      <Tabs.Screen name="insights" options={{ title: 'Insights', tabBarIcon: icon('insights') }} />
+      <Tabs.Screen name="index" options={{ title: 'Dashboard', tabBarIcon: TAB_ICONS.index }} />
+      <Tabs.Screen name="stats" options={{ title: 'Stats', tabBarIcon: TAB_ICONS.stats }} />
+      <Tabs.Screen name="track" options={{ title: 'Track', tabBarIcon: TAB_ICONS.track }} />
+      <Tabs.Screen name="goals" options={{ title: 'Goals', tabBarIcon: TAB_ICONS.goals }} />
+      <Tabs.Screen name="insights" options={{ title: 'Insights', tabBarIcon: TAB_ICONS.insights }} />
     </Tabs>
   );
 }

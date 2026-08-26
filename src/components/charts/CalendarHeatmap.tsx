@@ -29,26 +29,27 @@ export function CalendarHeatmap({
     // Pad so the grid starts on a Monday column.
     const offset = first ? (parseLocalDate(first.date).getDay() + 6) % 7 : 0;
 
-    const labels: { x: number; label: string }[] = [];
-    let lastMonth = -1;
-
     const built = recent.map((p, i) => {
       const idx = i + offset;
-      const col = Math.floor(idx / 7);
-      const rowIndex = idx % 7;
       const date = parseLocalDate(p.date);
-      const month = date.getMonth();
-      if (month !== lastMonth && date.getDate() <= 7) {
-        labels.push({ x: col * (cell + gap), label: MONTHS[month] as string });
-        lastMonth = month;
-      }
       return {
         key: p.date,
-        x: col * (cell + gap),
-        y: rowIndex * (cell + gap),
+        month: date.getMonth(),
+        dayOfMonth: date.getDate(),
+        x: Math.floor(idx / 7) * (cell + gap),
+        y: (idx % 7) * (cell + gap),
         intensity: p.value === null ? null : max === 0 ? 0 : Math.max(0.08, p.value / max),
       };
     });
+
+    const labels = built.reduce<{ x: number; label: string }[]>((acc, c) => {
+      const previous = acc[acc.length - 1];
+      const isNewMonth = previous?.label !== MONTHS[c.month];
+      if (isNewMonth && c.dayOfMonth <= 7) {
+        acc.push({ x: c.x, label: MONTHS[c.month] as string });
+      }
+      return acc;
+    }, []);
 
     const cols = Math.ceil((recent.length + offset) / 7);
     return {

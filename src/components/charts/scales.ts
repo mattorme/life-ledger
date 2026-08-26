@@ -31,6 +31,30 @@ export interface GeometryOptions {
   readonly includeValues?: readonly number[];
 }
 
+/**
+ * Magnitudes start at zero; bounded ranges (body weight, mood) are padded
+ * around their own range instead, with the non-zero baseline made explicit
+ * by the caller. See docs/06-design-system.md §7.
+ */
+function computeDomain(values: readonly number[], zeroBased: boolean): [number, number] {
+  const rawMin = values.length ? Math.min(...values) : 0;
+  const rawMax = values.length ? Math.max(...values) : 1;
+
+  let lo = zeroBased ? Math.min(0, rawMin) : rawMin;
+  let hi = rawMax;
+
+  if (lo === hi) {
+    lo = zeroBased ? 0 : lo - 1;
+    hi += 1;
+  }
+  if (!zeroBased) {
+    const pad = (hi - lo) * 0.12;
+    lo -= pad;
+    hi += pad;
+  }
+  return [lo, hi];
+}
+
 export function buildGeometry(
   data: readonly ChartDatum[],
   opts: GeometryOptions,
@@ -44,17 +68,7 @@ export function buildGeometry(
     ...(opts.includeValues ?? []),
   ];
 
-  const rawMin = values.length ? Math.min(...values) : 0;
-  const rawMax = values.length ? Math.max(...values) : 1;
-  const zeroBased = opts.zeroBased ?? true;
-
-  let lo = zeroBased ? Math.min(0, rawMin) : rawMin;
-  let hi = rawMax;
-  if (lo === hi) { lo = zeroBased ? 0 : lo - 1; hi = hi + 1; }
-  if (!zeroBased) {
-    const pad = (hi - lo) * 0.12;
-    lo -= pad; hi += pad;
-  }
+  const [lo, hi] = computeDomain(values, opts.zeroBased ?? true);
 
   const first = data[0]?.date;
   const last = data[data.length - 1]?.date;

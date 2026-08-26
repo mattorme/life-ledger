@@ -73,7 +73,7 @@ export function ProjectionPanel({ width: _width }: { width: number }) {
                 {formatMoney(money(Math.round(high.finalNominal)), { compact: true })}
               </Text>
               <Text variant="micro" numeric className="mt-1 text-text-tertiary">
-                {formatMoney(money(Math.round(mid.finalReal)), { compact: true })} in today's money
+                {formatMoney(money(Math.round(mid.finalReal)), { compact: true })} in today&apos;s money
               </Text>
             </View>
           );

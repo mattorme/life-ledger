@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import fc from 'fast-check';
+import { assert, integer, property } from 'fast-check';
 import { add, allocate, fromMajor, money, multiply, ratio, subtract, sum, toMajor } from '../money';
 
 describe('money', () => {
@@ -52,10 +52,10 @@ describe('money', () => {
     });
 
     it('always sums exactly back to the original', () => {
-      fc.assert(
-        fc.property(
-          fc.integer({ min: -1_000_000, max: 1_000_000 }),
-          fc.integer({ min: 1, max: 50 }),
+      assert(
+        property(
+          integer({ min: -1_000_000, max: 1_000_000 }),
+          integer({ min: 1, max: 50 }),
           (minor, parts) => {
             const total = allocate(money(minor), parts).reduce((a, m) => a + m.minor, 0);
             return total === minor;

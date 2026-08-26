@@ -11,8 +11,8 @@ import { toChartData } from '@/components/charts/scales';
 import { seriesFor } from '@/features/dashboard/useDashboard';
 import { axisFormatFor, formatFor } from '@/features/dashboard/format';
 import { METRICS, getMetric } from '@/analytics/registry';
-import { bucket } from '@/analytics/core/series';
 import { describe, headline } from '@/analytics/core/descriptive';
+import { elapsedLabel, historicalBaselines } from '@/features/stats/comparisons';
 import { compare } from '@/analytics/core/compare';
 import { rollingMean } from '@/analytics/core/rolling';
 import {
@@ -48,29 +48,28 @@ export default function StatsScreen() {
   const series = seriesFor(slug, range);
   const stats = describe(series);
   const smoothed = period.days > 60 ? rollingMean(series, 7) : series;
+  const loggedDays = Math.round(stats.coverage * series.points.length);
 
-  // Four comparison bases, exactly as specified in docs/04 §4.
-  const calendarRange = period.key === 'all' ? range : periodRange(today, period.key);
+  // Four comparison bases, all measured over the SAME period type — comparing a
+  // quarter total against a weekly average is the classic apples-to-oranges bug.
+  // See docs/04-analytics-engine.md §4.
+  const grain: Grain = period.key === 'all' ? 'year' : period.key;
+  const calendarRange = period.key === 'all' ? range : periodRange(today, grain);
   const currentPeriod = seriesFor(slug, calendarRange);
+
   const vsPrevious = compare(
     currentPeriod,
     seriesFor(slug, period.key === 'all'
       ? previousRange(range)
-      : priorPartialRange(calendarRange, period.key)),
+      : priorPartialRange(calendarRange, grain)),
     'previous',
   );
 
-  const allTime = seriesFor(slug, lastNDays(540, today));
-  const grain: Grain = period.key === 'all' || period.key === 'year' ? 'month' : 'week';
-  const buckets = bucket(allTime, grain).points.filter((p) => p.value !== null);
-  const values = buckets.map((p) => p.value as number);
-  const average = values.length >= 3 ? values.reduce((a, b) => a + b, 0) / values.length : null;
-  const best = values.length >= 3
-    ? metric.direction === 'lower_better' ? Math.min(...values) : Math.max(...values)
-    : null;
-
-  const vsAverage = compare(currentPeriod, null, 'average', average);
-  const vsBest = compare(currentPeriod, null, 'best', best);
+  // Baselines measured over the same elapsed span as the current period, so an
+  // in-progress quarter is not compared against completed ones.
+  const baselines = historicalBaselines(metric, grain, calendarRange.from, today);
+  const vsAverage = compare(currentPeriod, null, 'average', baselines.average);
+  const vsBest = compare(currentPeriod, null, 'best', baselines.best);
 
   const color = palette.domain[metric.domainId][theme];
   const shell = isCompact ? 24 : 48 + (width >= 1024 ? 240 : 0);
@@ -132,7 +131,7 @@ export default function StatsScreen() {
         <Panel
           title={metric.displayName}
           action={<ProvenanceBadge provenance="measured" />}
-          footnote={`${stats.n} of ${series.points.length} days logged (${Math.round(stats.coverage * 100)}% coverage)${period.days > 60 ? ' · 7-day rolling average' : ''}`}
+          footnote={`${loggedDays} of ${series.points.length} days logged (${Math.round(stats.coverage * 100)}% coverage)${period.days > 60 ? ' · 7-day rolling average' : ''}`}
         >
           <LineChart
             data={toChartData(smoothed.points)}
@@ -148,11 +147,15 @@ export default function StatsScreen() {
 
       <View className={isCompact ? '' : 'flex-row gap-3'}>
         <View className={isCompact ? 'mb-3' : 'flex-1'}>
-          <Panel title="This period vs" action={<ProvenanceBadge provenance="derived" />}>
+          <Panel
+            title="This period vs"
+            action={<ProvenanceBadge provenance="derived" />}
+            footnote={`Like-for-like — each baseline uses the ${elapsedLabel(calendarRange.from, today)} of its period, across ${baselines.count} comparable ${period.label.toLowerCase()}s`}
+          >
             {[
-              { label: 'Previous period', c: vsPrevious },
-              { label: 'All-time average', c: vsAverage },
-              { label: 'Personal best', c: vsBest },
+              { label: `Previous ${period.label.toLowerCase()}`, c: vsPrevious },
+              { label: `Average ${period.label.toLowerCase()}`, c: vsAverage },
+              { label: `Best ${period.label.toLowerCase()}`, c: vsBest },
             ].map(({ label, c }) => (
               <View
                 key={label}
@@ -161,7 +164,9 @@ export default function StatsScreen() {
                 <Text variant="bodySm" className="text-text-secondary">{label}</Text>
                 <View className="flex-row items-center gap-3">
                   <Text variant="bodySm" numeric className="text-text-tertiary">
-                    {c.reference === null ? 'needs 3+ periods' : fmt(c.reference)}
+                    {c.reference === null
+                      ? `needs ${3 - baselines.count} more`
+                      : fmt(c.reference)}
                   </Text>
                   <Delta percent={c.percent} sentiment={c.sentiment} />
                 </View>
@@ -174,7 +179,7 @@ export default function StatsScreen() {
           <Panel
             title="Distribution"
             action={<ProvenanceBadge provenance="derived" />}
-            footnote={`Over ${stats.n} logged days`}
+            footnote={`Trailing ${period.days} days · ${loggedDays} logged`}
           >
             {[
               ['Total', stats.total],

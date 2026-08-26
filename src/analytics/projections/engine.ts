@@ -225,7 +225,7 @@ export interface CompoundScenario {
  * statistical interval that would imply a rigour it does not have.
  */
 export function projectCompound(input: CompoundInput): CompoundScenario[] {
-  const scenarios: ReadonlyArray<{ label: CompoundScenario['label']; rate: number }> = [
+  const scenarios: readonly { label: CompoundScenario['label']; rate: number }[] = [
     { label: 'conservative', rate: input.annualRate - 0.03 },
     { label: 'expected', rate: input.annualRate },
     { label: 'optimistic', rate: input.annualRate + 0.03 },

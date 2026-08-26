@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import fc from 'fast-check';
+import { array, assert, integer, property } from 'fast-check';
 import { linearRegression, slopePValue } from '../stats/regression';
 import { adjustFDR, correlate, isNotable, strengthOf, MIN_PAIRS_TO_DISPLAY } from '../stats/correlation';
 import type { Point } from '../types';
@@ -32,8 +32,8 @@ describe('linearRegression', () => {
   });
 
   it('negates the slope when the series is reversed', () => {
-    fc.assert(
-      fc.property(fc.array(fc.integer({ min: -100, max: 100 }), { minLength: 4, maxLength: 30 }),
+    assert(
+      property(array(integer({ min: -100, max: 100 }), { minLength: 4, maxLength: 30 }),
         (ys) => {
           const xs = ys.map((_, i) => i);
           const a = linearRegression(xs, ys);
@@ -86,11 +86,11 @@ describe('correlate', () => {
   });
 
   it('is invariant to positive scaling and to shifting', () => {
-    fc.assert(
-      fc.property(
-        fc.array(fc.integer({ min: 1, max: 200 }), { minLength: 25, maxLength: 40 }),
-        fc.integer({ min: 1, max: 20 }),
-        fc.integer({ min: -50, max: 50 }),
+    assert(
+      property(
+        array(integer({ min: 1, max: 200 }), { minLength: 25, maxLength: 40 }),
+        integer({ min: 1, max: 20 }),
+        integer({ min: -50, max: 50 }),
         (ys, scale, shift) => {
           const xs = ys.map((_, i) => i);
           const base = correlate(points(xs), points(ys)).pearson;

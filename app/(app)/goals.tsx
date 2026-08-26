@@ -7,6 +7,7 @@ import { Text } from '@/components/ui/Text';
 import { ProvenanceBadge } from '@/components/ui/Badge';
 import { ProgressRing } from '@/components/charts/ProgressRing';
 import { SAMPLE_GOALS, evaluateGoal, type PaceStatus } from '@/features/goals/goals';
+import { goalRows, showsProjection } from '@/features/goals/display';
 import { formatFor } from '@/features/dashboard/format';
 import { getMetric } from '@/analytics/registry';
 import { palette } from '@/design/tokens';
@@ -75,17 +76,18 @@ export default function GoalsScreen() {
                   </Text>
 
                   <View className="mt-1 gap-0.5">
-                    <Text variant="micro" className="text-text-tertiary">
-                      Current pace {fmt(p.currentRate)}/day
-                    </Text>
-                    <Text variant="micro" className="text-text-tertiary">
-                      Needs {fmt(p.requiredRate)}/day
-                    </Text>
-                    <Text variant="micro" className="text-text-secondary">
-                      {p.projectedCompletion
-                        ? `Projected around ${format(parseLocalDate(p.projectedCompletion), 'MMMM yyyy')}`
-                        : 'Not projected to complete at the current rate'}
-                    </Text>
+                    {goalRows(p).map((row) => (
+                      <Text key={row.label} variant="micro" className="text-text-tertiary">
+                        {row.label} {row.value}
+                      </Text>
+                    ))}
+                    {showsProjection(p) && (
+                      <Text variant="micro" className="text-text-secondary">
+                        {p.projectedCompletion
+                          ? `Projected around ${format(parseLocalDate(p.projectedCompletion), 'MMMM yyyy')}`
+                          : 'Not projected to complete at the current rate'}
+                      </Text>
+                    )}
                   </View>
                 </View>
               </View>

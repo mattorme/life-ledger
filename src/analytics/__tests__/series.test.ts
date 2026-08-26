@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import fc from 'fast-check';
+import { array, assert, integer, property } from 'fast-check';
 import { bucket, normalise, observed } from '../core/series';
 import { describe as describeSeries, headline, quantile } from '../core/descriptive';
 import { computeStreaks } from '../core/streaks';
@@ -73,8 +73,8 @@ describe('bucket — period aggregation', () => {
   });
 
   it('preserves the total when bucketing a sum metric', () => {
-    fc.assert(
-      fc.property(fc.array(fc.integer({ min: 0, max: 500 }), { minLength: 1, maxLength: 28 }),
+    assert(
+      property(array(integer({ min: 0, max: 500 }), { minLength: 1, maxLength: 28 }),
         (values) => {
           const rs = values.map((v, i) => rollup(`2026-09-${String(i + 1).padStart(2, '0')}`, v));
           const r = { from: '2026-09-01', to: `2026-09-${String(values.length).padStart(2, '0')}` };
