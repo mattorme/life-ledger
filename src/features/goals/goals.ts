@@ -30,11 +30,24 @@ export interface GoalProgress {
   readonly daysElapsed: number;
 }
 
-const statusFor = (paceRatio: number, progress: number): PaceStatus => {
+/**
+ * Cumulative goals are judged on pace; average goals are judged on level.
+ * Running a level goal through pace arithmetic produces "ahead of pace" for a
+ * target you are currently missing, so the two kinds are separated here.
+ */
+const statusFromPace = (paceRatio: number, progress: number): PaceStatus => {
   if (progress >= 1) return 'achieved';
   if (paceRatio >= 1.1) return 'ahead';
   if (paceRatio >= 0.95) return 'on_track';
   if (paceRatio >= 0.75) return 'behind';
+  return 'at_risk';
+};
+
+const statusFromLevel = (current: number, target: number): PaceStatus => {
+  const ratio = target === 0 ? 0 : current / target;
+  if (ratio >= 1) return 'achieved';
+  if (ratio >= 0.97) return 'on_track';
+  if (ratio >= 0.9) return 'behind';
   return 'at_risk';
 };
 
@@ -72,7 +85,10 @@ export function evaluateGoal(goal: GoalDefinition, today: LocalDate = todayLocal
     currentRate,
     requiredRate: Math.max(0, requiredRate),
     paceRatio,
-    status: statusFor(paceRatio, progressRatio),
+    status:
+      goal.kind === 'daily_average'
+        ? statusFromLevel(currentValue, goal.targetValue)
+        : statusFromPace(paceRatio, progressRatio),
     projectedCompletion,
     daysRemaining,
     daysElapsed,

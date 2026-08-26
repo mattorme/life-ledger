@@ -7,6 +7,7 @@ import { Text } from '@/components/ui/Text';
 import { useTheme } from '@/design/theme';
 import { useBreakpoint } from '@/hooks/useBreakpoint';
 import { NAV_ITEMS } from '@/components/layout/nav';
+import { BottomNav } from '@/components/layout/BottomNav';
 
 const ICONS = {
   dashboard: LayoutDashboard,
@@ -29,7 +30,10 @@ export default function WebAppLayout() {
   if (!isWide) {
     return (
       <View className="flex-1 bg-bg-canvas">
-        <Slot />
+        <View className="flex-1">
+          <Slot />
+        </View>
+        <BottomNav />
       </View>
     );
   }
