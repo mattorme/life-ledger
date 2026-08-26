@@ -138,13 +138,17 @@ Enforced in a shared `<ProjectionCard>` / `<ProjectionChart>` rather than left t
 
 ---
 
-## 6. Caching and recomputation
+## 6. Computation and storage
 
-Each projection stores an `inputs_fingerprint` (method + window + a hash of the input points). Recompute
-only when the fingerprint changes, so opening the dashboard does not re-run six regressions. Fingerprint
-mismatch is also what drives the "your projection has changed" insight — a change in projected outcome is
-itself information, and the stored history of `projections` rows makes "my projected net worth moved up
-£4k this month" a first-class, chartable fact.
+**Computed on demand, not stored.** A regression over 365 rollup rows takes microseconds; the result is
+memoised in the TanStack Query cache for the session and recomputed when the underlying rollups invalidate.
+No projection table, no cache-key bookkeeping, no scheduled job in the MVP.
+
+That changes in **Phase 14**, when projection *history* becomes a feature: "my projected net worth moved up
+$4k this month" is only answerable if past projections were kept. At that point projections are persisted
+with an `inputs_fingerprint` (method + window + hash of the input points), recomputed only on fingerprint
+change, and a change in projected outcome becomes an insight in its own right. The engine's interface does
+not change — only what the caller does with the result.
 
 ---
 

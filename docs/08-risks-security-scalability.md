@@ -12,7 +12,7 @@ main risk here.
 |---|---|---|---|
 | S1 | **Correlation is O(m²·lags)** — 40 metrics ≈ 2,400 tests per user per run | Immediately at Phase 16 | Never on demand. Scheduled Edge Function, per-user cap, results cached in `correlation_results`, only pairs with sufficient overlapping data tested, incremental recompute keyed on the window |
 | S2 | **`REFRESH MATERIALIZED VIEW` cannot refresh one user** | As soon as a second user exists | Incremental rollup tables via statement-level triggers instead. See [R2](01-requirements-analysis.md#r2--materialised-views-are-the-wrong-tool-here) |
-| S3 | **Unbounded chart queries** — "all time, daily" on a five-year history | ~year 2 of use | Server-side bucketing chosen from range length; LTTB downsampling above ~400 points; hard row cap on every RPC |
+| S3 | **Unbounded chart queries** — "all time, daily" on a five-year history | ~year 2 of use | Server-side bucketing chosen from range length, plus a hard row cap on every RPC, from Phase 12. LTTB downsampling above ~400 points added in Phase 13 — deliberately not before, since bucketing alone carries the first couple of years |
 | S4 | **Trigger write-amplification on bulk import** — a 5,000-row CSV firing per-row rollups | Phase 17 | Statement-level triggers with transition tables; a bulk path that defers rollups and recomputes affected `(metric, day)` pairs once in a single statement |
 | S5 | **`measurements` growth across all users** | ~50M rows total | Range-partition by `local_date` (yearly). Deliberately not done up front — partitioning a small table adds planning cost and complexity for nothing |
 | S6 | **Web bundle weight** — React Native Web + charts + date-fns | Phase 4 onward | Route-level code splitting on web only; `date-fns` imported per function; `lucide` icons imported individually; a CI bundle-size budget that fails the build on regression |
@@ -104,6 +104,9 @@ it is all in one place. The security posture should reflect that rather than the
 - Database `CHECK` constraints mirror the important Zod invariants, because the client is not the only
   possible writer.
 - Rate limiting on AI and auth endpoints.
+- **Internal errors never reach the user.** Postgres error codes, constraint names, SQL fragments and stack
+  traces are mapped to safe messages at the service boundary; the original is logged with a correlation id.
+  See [09 §3](09-engineering-conventions.md#3-error-handling).
 - No `dangerouslySetInnerHTML`; no `eval`; user text is rendered as text.
 - Dependencies pinned with a lockfile; `npm audit` and Dependabot in CI.
 

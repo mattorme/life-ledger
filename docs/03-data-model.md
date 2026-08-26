@@ -410,20 +410,12 @@ is not recoverable from the goal row alone. Written by a nightly job and on dema
 
 ## 11. Derived-result tables
 
-```sql
-create table public.projections (
-  id uuid primary key, user_id uuid not null, metric_id uuid, goal_id uuid,
-  method text not null,                    -- 'linear' | 'ewma' | 'rate' | 'compound' | 'saturating'
-  window_start date not null, window_end date not null,
-  n_observations integer not null,
-  params jsonb not null,                   -- slope, intercept, r2, residual_se, growth_rate…
-  horizon jsonb not null,                  -- [{date, value, lower, upper}, …]
-  confidence text not null check (confidence in ('insufficient','low','moderate','high')),
-  caveats text[] not null default '{}',
-  generated_at timestamptz not null default now(),
-  inputs_fingerprint text not null         -- cache key; recompute only when inputs change
-);
+**Projections are computed on demand in TypeScript and are not stored in the MVP.** A regression over 365
+rollup rows takes microseconds, so persisting it would be a cache for a problem we do not have. A
+`projections` table arrives in Phase 14, when projection *history* becomes a feature in its own right —
+"my projected net worth moved up $4k this month" is only answerable if past projections were kept.
 
+```sql
 create table public.correlation_results (
   user_id uuid not null,
   metric_a uuid not null, metric_b uuid not null,
@@ -465,10 +457,12 @@ every claim can be expanded into the numbers behind it.
   never in a user-readable table**.
 - `sync_runs` — per-run record of rows fetched/applied/skipped, and errors. Integrations that fail silently
   are worse than integrations that do not exist.
-- `audit_log` — generic trigger on all user-data tables: `(table_name, row_id, op, before jsonb,
-  after jsonb, actor uuid, at timestamptz)`. This is the "data corrections" requirement: an edited entry
-  keeps its correction history, and the UI can show "edited 3 Feb".
-- `sync_mutations` — server-side dedupe of client mutation ids for the offline queue.
+- `audit_log` — `(table_name, row_id, op, before jsonb, after jsonb, actor uuid, at timestamptz)`, written
+  by a trigger attached to **`transactions`, `goals`, and updates to `measurements`** — the rows where a
+  correction is money, a commitment, or a changed historical fact. This is the "data corrections"
+  requirement: an edited entry keeps its history and the UI can show "edited 3 Feb". Deliberately *not*
+  attached to every table; doubling write volume to log a changed workout note is cost without a reader,
+  and extending it to another table later is one `create trigger` statement.
 - `ai_conversations` / `ai_messages` — includes the exact analytics payload passed to the model, so any
   statement it made can be audited after the fact.
 

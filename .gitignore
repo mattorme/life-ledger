@@ -1,0 +1,45 @@
+# Local AI assistant instructions — not part of the repository
+CLAUDE.md
+.claude/
+
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native builds
+ios/
+android/
+*.ipa
+*.apk
+*.aab
+
+# Environment — .env.example is committed, real values never are
+.env
+.env.*
+!.env.example
+
+# Supabase
+supabase/.branches/
+supabase/.temp/
+
+# Testing / build output
+coverage/
+*.tsbuildinfo
+
+# Editor and OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Logs
+npm-debug.*
+yarn-error.*
+*.log

@@ -60,7 +60,7 @@ The rule of thumb: **Postgres reduces, TypeScript reasons.**
 
 - **Expo SDK** — latest stable, pinned at scaffold time (`npx create-expo-app@latest`), New Architecture
   enabled. Versions are deliberately *not* hardcoded in this document; they are resolved and locked in
-  Phase 1 and recorded in `docs/09-versions.md` at that point.
+  Phase 1 and recorded in `docs/10-versions.md` at that point.
 - **Expo Router** with typed routes. File-based routing gives real URLs on web for free, which matters for
   a dashboard people bookmark and deep-link into.
 - **React Native Web** via Expo's Metro web build. `output: 'single'` (SPA) — see [A8](01-requirements-analysis.md#3-ambiguities-and-the-default-taken).
@@ -80,7 +80,7 @@ app/
 │   ├── sign-in.tsx  sign-up.tsx  magic-link.tsx  callback.tsx
 ├── (app)/
 │   ├── _layout.tsx              NATIVE  → bottom tabs + FAB quick-add
-│   ├── _layout.web.tsx          WEB     → persistent sidebar + command palette
+│   ├── _layout.web.tsx          WEB     → persistent sidebar (+ command palette, Phase 12)
 │   ├── index.tsx                Dashboard
 │   ├── track/
 │   │   ├── index.tsx            Quick-add hub
@@ -127,7 +127,7 @@ Target: **~85–90% shared**. The split is deliberate, not accidental.
 
 ### What genuinely differs
 
-- **Web only:** sidebar navigation, command palette (`Cmd+K`), keyboard shortcuts, multi-column dashboard
+- **Web only:** sidebar navigation, command palette (`Cmd+K`, Phase 12), keyboard shortcuts, multi-column dashboard
   grid, dense data tables with column sorting, hover tooltips and crosshairs, CSV export.
 - **Native only:** bottom tab bar, thumb-reachable FAB quick-add, swipe-to-edit rows, haptics, sheet-based
   entry forms, live-activity-style running timers, simplified single-column charts.
@@ -293,9 +293,12 @@ feature's internals; shared concepts get promoted to `src/components` or `src/an
   `noImplicitOverride`, `verbatimModuleSyntax`. `any` is an ESLint error; `unknown` + Zod at every boundary.
 - Database types generated (`supabase gen types typescript`) into `src/types/database.generated.ts`,
   committed, and verified fresh in CI.
-- Errors: a `Result<T, AppError>` type at service boundaries; thrown exceptions only for programmer error.
-  Every query hook surfaces explicit `loading` / `empty` / `error` states — empty states are designed, not
-  blank, because a new user's app is *entirely* empty states.
+- Errors: services **throw** a typed `AppError` carrying a code and a user-safe message; TanStack Query
+  catches it. Raw Postgres errors are mapped, never forwarded to the UI. Every query hook surfaces explicit
+  `loading` / `empty` / `error` states — empty states are designed, not blank, because a new user's app is
+  *entirely* empty states. See [09 §3](09-engineering-conventions.md#3-error-handling).
+- File and function size limits, naming, comment policy and the DRY threshold are specified in
+  [09 §6](09-engineering-conventions.md#6-code-standards) and enforced by ESLint.
 - Tests: **Vitest** for `src/analytics` and `src/lib` (pure, fast, 100% branch coverage required);
   **jest-expo + RNTL** for components; **pgTAP** for RLS, triggers and rollup correctness.
 - CI on every push: `tsc --noEmit` → `eslint` → `vitest` → `jest` → `supabase db reset && supabase test db`

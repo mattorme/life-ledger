@@ -9,6 +9,10 @@ Concretely, MVP = a user can log Work, Fitness and Nutrition in seconds, set goa
 real historical statistics, trends, comparisons and projections across day/week/month/quarter/year/custom
 ranges, on iOS, Android and web, with their data secured by RLS.
 
+The scope below reflects the simplification pass in
+[09 §2](09-engineering-conventions.md#2-simplification-pass), which cut several pieces of machinery that
+were not earning their place against the project's stated preference for simplicity.
+
 ### In the MVP
 
 - Auth: email/password + magic link; session persistence; protected routes
@@ -18,7 +22,7 @@ ranges, on iOS, Android and web, with their data secured by RLS.
 - **Work**, **Fitness**, **Nutrition** tracking end to end, with timers and quick-add
 - Goals with progress, pace, required rate and projected completion
 - Statistics workspace: period selection, four comparison bases, the core chart set
-- Projections engine: `linear`, `rate`, `ewma`, `compound`
+- Projections engine: `linear`, `rate`, `compound` (computed on demand, not stored)
 - Dashboard: today / week / month, goal progress, streaks, key trends, recent activity, notable changes
 - Offline: optimistic writes, persisted cache, durable mutation queue
 - Empty, loading and error states for every surface
@@ -32,13 +36,19 @@ Listed so they cannot arrive by accident. Each is deferred for a stated reason, 
 |---|---|
 | **All integrations** (Apple Health, Health Connect, Strava, GitHub, Calendar, Spotify, Anki, Toggl, banking) | Each is a multi-week project with its own auth, rate limits and review requirements. The interface is designed now; nothing is implemented. |
 | **AI analysis** | Depends on the analytics layer being complete and trustworthy. Building it earlier means building it twice. |
-| **Cross-domain correlations** | Needs ~30 days of multi-domain data to be anything other than noise. Ships as Phase 15, right after there is data to correlate. |
-| Finance, Learning, Languages, Sleep, Wellbeing tracking | Post-MVP phases 10–12. The infrastructure supports them on day one; only the entry UI is deferred. |
+| **Cross-domain correlations** | Needs ~30 days of multi-domain data to be anything other than noise. Ships as Phase 16, right after there is data to correlate. |
+| Finance, Learning, Languages, Sleep, Wellbeing tracking | Post-MVP phases 14–15. The infrastructure supports them on day one; only the entry UI is deferred. |
 | Multi-currency + FX rates | Schema-ready, no rate feed. |
 | Recurring-transaction automation | Rules table exists; the materialiser is post-MVP. |
-| CSV/bulk import, data export | Export ships with Finance (Phase 10); import is later. |
+| CSV/bulk import, data export | Export ships with Finance (Phase 14); import is later. |
 | Push notifications, reminders, widgets, watch apps, Live Activities | None affect the data model. |
 | User-defined custom metrics UI | Schema supports it; the builder UI is post-MVP. |
+| `ewma` and `saturating` projection methods | Arrive with the post-MVP domains that need them (wellbeing, languages). The engine interface is method-plural from day one. |
+| Persisted `projections` table and its cache | Projections are computed on demand. The table arrives in Phase 14, when projection *history* becomes a feature. |
+| Generic `audit_log` across every table | Audit covers `transactions`, `goals` and `measurements` edits only — where a correction is money, a commitment, or a changed fact. |
+| LTTB chart downsampling | Server-side bucketing is sufficient until a user has years of data. Phase 13. |
+| `Cmd+K` command palette | Moved from Phase 5 to Phase 12 — it is a power feature over a statistics workspace that does not exist yet. |
+| Scheduled jobs (pg_cron) | Nothing in the MVP needs a scheduler; goal snapshots are written on view and on mutation. |
 | Real-time subscriptions | Single-user data; polling and cache invalidation are sufficient. |
 | Local SQLite mirror, background sync, conflict-resolution UI | Deliberate — see [R7](01-requirements-analysis.md#r7--offline-scope-creep). |
 | Social, sharing, coaching, gamification beyond streaks | Not in the product. |
@@ -58,11 +68,11 @@ TODO placeholder.
 
 | # | Phase | Delivers | Specific exit criterion |
 |---|---|---|---|
-| 1 | Project setup | Expo scaffold, TypeScript strict, ESLint/Prettier, Vitest + jest-expo, CI, versions pinned in `docs/09-versions.md` | Empty app runs on iOS, Android and web from one command; CI green |
+| 1 | Project setup | Expo scaffold, TypeScript strict, ESLint/Prettier, Vitest + jest-expo, CI, versions pinned in `docs/10-versions.md` | Empty app runs on iOS, Android and web from one command; CI green |
 | 2 | Database schema | All migrations, RLS, indexes, triggers, rollups, seed data, generated types | `supabase db reset` clean; pgTAP RLS + rollup tests pass; a cross-user read is proven impossible |
 | 3 | Authentication | Email/password, magic link, session persistence, route protection, deep-link callback | Sign-up → verify → sign-in → refresh → sign-out works on all three platforms |
 | 4 | Design system + charts | Dual-theme tokens, primitives, chart kit, layout shells, theme switching | Component gallery renders every primitive and chart on all three platforms **in both themes**; the token contrast test passes for both |
-| 5 | Navigation | Route tree, native tabs, web sidebar, command palette | Same URLs on web resolve to the same screens on native |
+| 5 | Navigation | Route tree, native tabs, web sidebar, route protection | Same URLs on web resolve to the same screens on native |
 
 ### M2 · Tracking core
 
@@ -79,8 +89,8 @@ TODO placeholder.
 | # | Phase | Delivers | Specific exit criterion |
 |---|---|---|---|
 | 11 | Goals | Goal CRUD, progress, pace, required rate, snapshots, projected completion | All five goal kinds correct against fixtures; snapshot history charts |
-| 12 | Statistics workspace | Period selection, four comparison bases, full chart set, per-metric deep dive | Every metric supports today/week/month/quarter/year/all-time and all four comparisons |
-| 13 | Projections | Engine, all methods, confidence, uncertainty bands, `ProjectionCard` | Golden fixtures pass; `insufficient_data` renders a useful empty state everywhere |
+| 12 | Statistics workspace | Period selection, four comparison bases, full chart set, per-metric deep dive, `Cmd+K` command palette | Every metric supports today/week/month/quarter/year/all-time and all four comparisons |
+| 13 | Projections | Engine (`linear`, `rate`, `compound`), confidence, uncertainty bands, `ProjectionCard`, LTTB downsampling | Golden fixtures pass; `insufficient_data` renders a useful empty state everywhere |
 
 ### M4 · Depth and intelligence — post-MVP
 
@@ -125,3 +135,7 @@ TODO placeholder.
 8. Loading, empty and error states exist for every new surface
 9. No `TODO`, no stubbed function, no commented-out code on the branch
 10. Committed with a message describing the phase, and this documentation updated where the design changed
+11. Code touched during the phase is left cleaner than it was found — duplication reduced, dead code
+    removed, naming corrected — without unrelated refactors riding along in the same change
+12. Existing behaviour is preserved unless the phase explicitly changes it, and any deliberate behaviour
+    change is called out in the commit message

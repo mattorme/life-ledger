@@ -14,6 +14,7 @@
 | 06 | [Design System](06-design-system.md) | Dark-first token system, chart language, density rules, platform constraints |
 | 07 | [Scope & Roadmap](07-scope-and-roadmap.md) | MVP, explicit non-goals, phased implementation plan with exit criteria |
 | 08 | [Risks](08-risks-security-scalability.md) | Scalability limits, security model, dependencies to avoid |
+| 09 | [Engineering Conventions](09-engineering-conventions.md) | How `CLAUDE.md`'s standards map onto this stack, and the simplification pass |
 
 ## The one-paragraph version
 
