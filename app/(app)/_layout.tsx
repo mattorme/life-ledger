@@ -3,7 +3,7 @@ import type { ColorValue } from 'react-native';
 import { View } from 'react-native';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { MetricDataProvider } from '@/features/metrics/MetricDataProvider';
-import { Activity, BarChart3, LayoutDashboard, Target, TrendingUp } from 'lucide-react-native';
+import { Activity, BarChart3, LayoutDashboard, Target, TrendingUp, Wallet } from 'lucide-react-native';
 import { useThemeTokens } from '@/design/theme';
 
 const ICONS = {
@@ -12,6 +12,7 @@ const ICONS = {
   track: Activity,
   goals: Target,
   insights: TrendingUp,
+  finance: Wallet,
 } as const;
 
 const TAB_ICONS = Object.fromEntries(
@@ -51,6 +52,7 @@ export default function NativeAppLayout() {
       <Tabs.Screen name="index" options={{ title: 'Dashboard', tabBarIcon: TAB_ICONS.index }} />
       <Tabs.Screen name="stats" options={{ title: 'Stats', tabBarIcon: TAB_ICONS.stats }} />
       <Tabs.Screen name="track" options={{ title: 'Track', tabBarIcon: TAB_ICONS.track }} />
+      <Tabs.Screen name="finance" options={{ title: 'Finance', tabBarIcon: TAB_ICONS.finance }} />
       <Tabs.Screen name="goals" options={{ title: 'Goals', tabBarIcon: TAB_ICONS.goals }} />
       <Tabs.Screen name="insights" options={{ title: 'Insights', tabBarIcon: TAB_ICONS.insights }} />
     </Tabs>

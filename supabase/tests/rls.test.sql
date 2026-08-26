@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(28);
+select plan(32);
 
 -- ------------------------------------------------------------------ setup --
 
@@ -231,6 +231,37 @@ select ok(
   'the system exercise catalogue is readable'
 );
 
+-- ------------------------------------------------------- finance invariants --
+
+-- Net worth is a plain sum of latest balances, which is only correct if
+-- liabilities carry their own sign. A positive debt balance would be added to
+-- net worth instead of subtracted.
+insert into public.accounts (id, user_id, name, kind)
+values ('ffffffff-0000-0000-0000-000000000001',
+        '11111111-1111-1111-1111-111111111111', 'Test loan', 'debt');
+
+select throws_ok(
+  $$insert into public.account_balances (id, user_id, account_id, as_of_date, amount_minor)
+    values ('ffffffff-0000-0000-0000-000000000002',
+            '11111111-1111-1111-1111-111111111111',
+            'ffffffff-0000-0000-0000-000000000001', '2026-08-01', 5000)$$,
+  '23514',
+  null,
+  'a liability balance cannot be positive'
+);
+
+insert into public.account_balances (id, user_id, account_id, as_of_date, amount_minor)
+values ('ffffffff-0000-0000-0000-000000000003',
+        '11111111-1111-1111-1111-111111111111',
+        'ffffffff-0000-0000-0000-000000000001', '2026-08-01', -5000);
+
+select is(
+  (select amount_minor from public.account_balances
+    where id = 'ffffffff-0000-0000-0000-000000000003'),
+  -5000::bigint,
+  'a negative liability balance is accepted'
+);
+
 -- ------------------------------------------------------- structural guarantees --
 
 set local role postgres;
@@ -269,11 +300,38 @@ select is(
   'every security definer function pins its search_path'
 );
 
+-- The audit trigger is the 'data corrections' requirement: an edited goal
+-- keeps its history. Asserted by exercising it, not by assuming a clean
+-- database — the local instance carries seeded data.
+insert into public.goals
+  (id, user_id, kind, title, target_value, start_date, deadline)
+values
+  ('eeeeeeee-0000-0000-0000-000000000001',
+   '11111111-1111-1111-1111-111111111111',
+   'cumulative_total', 'Audited goal', 100, '2026-01-01', '2026-12-31');
+
+update public.goals set target_value = 250
+ where id = 'eeeeeeee-0000-0000-0000-000000000001';
+
 select is(
   (select count(*)::int from public.audit_log
-    where table_name = 'goals'),
-  0,
-  'the audit log starts empty for goals'
+    where row_id = 'eeeeeeee-0000-0000-0000-000000000001'),
+  2,
+  'creating and editing a goal writes two audit rows'
+);
+
+select is(
+  (select (before ->> 'target_value')::numeric from public.audit_log
+    where row_id = 'eeeeeeee-0000-0000-0000-000000000001' and op = 'UPDATE'),
+  100::numeric,
+  'the audit log preserves the value before a correction'
+);
+
+select is(
+  (select (after ->> 'target_value')::numeric from public.audit_log
+    where row_id = 'eeeeeeee-0000-0000-0000-000000000001' and op = 'UPDATE'),
+  250::numeric,
+  'the audit log records the corrected value'
 );
 
 select * from finish();

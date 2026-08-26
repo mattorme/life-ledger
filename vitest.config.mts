@@ -6,7 +6,7 @@ import { resolve } from 'node:path';
  * which is what keeps this suite out of the Metro transform pipeline and fast.
  */
 export default defineConfig({
-  resolve: { alias: { '@': resolve(__dirname, './src') } },
+  resolve: { alias: { '@': resolve(import.meta.dirname, './src') } },
   test: {
     include: ['src/**/*.test.ts'],
     environment: 'node',

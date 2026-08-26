@@ -13,5 +13,6 @@ export const queryKeys = {
   goalList: () => [...queryKeys.goals, 'list'] as const,
   correlations: ['correlations'] as const,
   insights: ['insights'] as const,
+  finance: ['finance'] as const,
   entries: ['entries'] as const,
 };

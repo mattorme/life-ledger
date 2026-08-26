@@ -92,6 +92,49 @@ async function main(): Promise<void> {
     process.stdout.write(`\r  ${Math.min(i + BATCH, rows.length)}/${rows.length}`);
   }
 
+  // Accounts with weekly balance history, so net worth has a real shape
+  // rather than a single point.
+  await admin.from('accounts').delete().eq('user_id', userId);
+
+  const accountSpecs: { name: string; kind: string; start: number; drift: number }[] = [
+    { name: 'Everyday', kind: 'cash', start: 480_000, drift: 4_000 },
+    { name: 'Savings', kind: 'savings', start: 2_650_000, drift: 34_000 },
+    { name: 'Index fund', kind: 'investment', start: 1_180_000, drift: 46_000 },
+    { name: 'Superannuation', kind: 'superannuation', start: 3_900_000, drift: 52_000 },
+    { name: 'Car loan', kind: 'debt', start: -1_240_000, drift: 12_000 },
+  ];
+
+  const balanceRows: Record<string, unknown>[] = [];
+
+  for (const spec of accountSpecs) {
+    const accountId = crypto.randomUUID();
+    const { error } = await admin.from('accounts').insert({
+      id: accountId, user_id: userId, name: spec.name, kind: spec.kind, currency: 'AUD',
+    });
+    if (error) throw error;
+
+    // Weekly snapshots across the same window as the metric history.
+    let amount = spec.start;
+    for (let week = 0; week < 78; week++) {
+      const date = new Date(Date.parse(seed.from) + week * 7 * 86_400_000);
+      if (date > new Date(Date.parse(seed.to))) break;
+      balanceRows.push({
+        id: crypto.randomUUID(),
+        user_id: userId,
+        account_id: accountId,
+        as_of_date: date.toISOString().slice(0, 10),
+        amount_minor: Math.round(amount),
+      });
+      amount += spec.drift * (0.6 + Math.random() * 0.8);
+      // A debt pays down to zero and stops; it never becomes an asset.
+      if (spec.kind === 'debt') amount = Math.min(0, amount);
+    }
+  }
+
+  const { error: balanceError } = await admin.from('account_balances').insert(balanceRows);
+  if (balanceError) throw balanceError;
+  console.log(`  ${accountSpecs.length} accounts, ${balanceRows.length} balance snapshots`);
+
   // A few goals so the Goals screen has something to evaluate.
   const year = todayLocal().slice(0, 4);
   const goalSpecs = [

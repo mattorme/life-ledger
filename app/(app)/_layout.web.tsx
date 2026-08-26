@@ -1,7 +1,7 @@
 import { Redirect, Slot, usePathname, useRouter } from 'expo-router';
 import { Pressable, View } from 'react-native';
 import {
-  Activity, BarChart3, LayoutDashboard, Moon, Sun, Target, TrendingUp,
+  Activity, BarChart3, LayoutDashboard, Moon, Sun, Target, TrendingUp, Wallet,
 } from 'lucide-react-native';
 import { Text } from '@/components/ui/Text';
 import { useTheme } from '@/design/theme';
@@ -17,6 +17,7 @@ const ICONS = {
   track: Activity,
   goals: Target,
   insights: TrendingUp,
+  finance: Wallet,
 } as const;
 
 /**

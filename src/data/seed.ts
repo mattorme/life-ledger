@@ -11,6 +11,9 @@ import type { DailyRollup } from '@/analytics/types';
  *   weekday/weekend rhythm across work and training
  *   a slow upward trend in training volume and net worth
  *   realistic gaps — nutrition and wellbeing are not logged every day
+ *
+ * Net worth is deliberately absent: it is derived from real account balances
+ * by a database trigger, so generating it here would collide with that.
  */
 
 /** Mulberry32 — small, fast, and reproducible across platforms. */
@@ -106,7 +109,6 @@ export function generateSeed(today: LocalDate = todayLocal()): SeedData {
 
   // Carried state, so metrics evolve rather than jitter independently.
   let bodyMassG = 78_400;
-  let netWorthMinor = 4_120_000; // $41,200
   let prevSleepH = 7.4;
 
   days.forEach((date, i) => {
@@ -140,9 +142,6 @@ export function generateSeed(today: LocalDate = todayLocal()): SeedData {
       Math.min(85_000, bodyMassG + Math.round(noise() * 220) - 8 + (trains ? -14 : 6)),
     );
     if (random() > 0.28) push('fitness.body_mass_g', date, bodyMassG);
-
-    netWorthMinor += Math.round(9_800 + progress * 5_200 + noise() * 26_000);
-    if (dow === 1 || i === days.length - 1) push('finance.net_worth_minor', date, netWorthMinor);
 
     prevSleepH = sleepH;
   });

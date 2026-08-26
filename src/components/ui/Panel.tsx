@@ -2,11 +2,11 @@ import { View, type ViewProps } from 'react-native';
 import { Text } from './Text';
 
 export interface PanelProps extends ViewProps {
-  readonly title?: string;
-  readonly action?: React.ReactNode;
+  readonly title?: string | undefined;
+  readonly action?: React.ReactNode | undefined;
   /** Sample size, window, or method — a panel of numbers without a
    *  denominator is decoration. See docs/06-design-system.md §7. */
-  readonly footnote?: string;
+  readonly footnote?: string | undefined;
   readonly padded?: boolean;
 }
 
