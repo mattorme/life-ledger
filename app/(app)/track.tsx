@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { Play, Square, Plus } from 'lucide-react-native';
+import { Play, Square, Plus, Dumbbell, Utensils, Zap } from 'lucide-react-native';
 import { Screen } from '@/components/layout/Screen';
+import { WorkoutLogger } from '@/features/fitness/WorkoutLogger';
+import { MealLogger } from '@/features/nutrition/MealLogger';
 import { Grid } from '@/components/layout/Grid';
 import { Panel } from '@/components/ui/Panel';
 import { Text } from '@/components/ui/Text';
@@ -41,7 +43,16 @@ const QUICK: readonly { key: string; label: string; domain: DomainId; action: Qu
   { key: 'study30', label: '30m study', domain: 'learning', action: { kind: 'study', seconds: 1800 } },
 ];
 
+type TrackMode = 'quick' | 'workout' | 'meal';
+
+const MODES: readonly { key: TrackMode; label: string; Icon: typeof Zap }[] = [
+  { key: 'quick', label: 'Quick', Icon: Zap },
+  { key: 'workout', label: 'Workout', Icon: Dumbbell },
+  { key: 'meal', label: 'Meal', Icon: Utensils },
+];
+
 export default function TrackScreen() {
+  const [mode, setMode] = useState<TrackMode>('quick');
   const { running, start, stop } = useTimerStore();
   const { theme } = useTheme();
   const log = useLogEntry();
@@ -83,6 +94,36 @@ export default function TrackScreen() {
 
   return (
     <Screen title="Track" subtitle="Log an activity in seconds">
+      <View className="mb-3 flex-row gap-1.5">
+        {MODES.map(({ key, label, Icon }) => {
+          const active = key === mode;
+          return (
+            <Pressable
+              key={key}
+              onPress={() => setMode(key)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: active }}
+              className={`min-h-[44px] flex-1 flex-row items-center justify-center gap-2 rounded-md border px-3 py-2.5 ${
+                active ? 'border-brand-primary bg-brand-muted' : 'border-border-default bg-bg-surface'
+              }`}
+            >
+              <Icon
+                size={15}
+                color={active ? palette.brand.primary[theme] : palette.text.tertiary[theme]}
+              />
+              <Text variant="label" className={active ? 'text-brand-primary' : 'text-text-secondary'}>
+                {label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      {mode === 'workout' && <WorkoutLogger />}
+      {mode === 'meal' && <MealLogger />}
+
+      {mode === 'quick' && (
+      <>
       <View className="mb-3">
         <Panel
           title="Timer"
@@ -160,6 +201,8 @@ export default function TrackScreen() {
           </Text>
         )}
       </Panel>
+      </>
+      )}
     </Screen>
   );
 }
