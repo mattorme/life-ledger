@@ -47,7 +47,18 @@ export function evaluateRules(ctx: RuleContext): readonly Insight[] {
   ].filter((i): i is Insight => i !== null);
 }
 
+/**
+ * Stock metrics — net worth, body weight — carry their last value forward.
+ * A weekly balance snapshot is complete data, not sparse data, and a value
+ * that carries forward trivially satisfies any streak. Rules that assume
+ * daily logging do not apply to them.
+ */
+const isStockMetric = (series: Series): boolean =>
+  series.metric.missingPolicy === 'carry_forward';
+
 function coverageRule({ current }: RuleContext): Insight | null {
+  if (isStockMetric(current)) return null;
+
   const { coverage } = current;
   if (coverage >= COVERAGE_FLOOR || current.points.length < 14) return null;
 
@@ -157,6 +168,8 @@ function personalBestRule({ current, longWindow }: RuleContext): Insight | null 
 }
 
 function streakRule({ longWindow }: RuleContext): Insight | null {
+  if (isStockMetric(longWindow)) return null;
+
   const stats = describe(longWindow);
   if (stats.mean === null || stats.mean <= 0) return null;
 

@@ -11,19 +11,23 @@ use it, so history is a first-class concern everywhere.
 
 ## Status
 
-**Phases 1–3 complete.** Running on iOS and web from one codebase, reading real analytics out of
-PostgreSQL. Design is specified in [`docs/`](docs/README.md).
+**All eighteen phases built.** Running on iOS and web from one codebase, reading real analytics
+out of PostgreSQL. Design is specified in [`docs/`](docs/README.md).
 
-- Universal Expo app: dashboard, statistics, goals, insights and tracking
+- Seven screens: dashboard, statistics, track, finance, goals, insights, ask
 - In-house chart kit on `react-native-svg` + d3 — one implementation, three platforms
-- Pure-TypeScript analytics core, 100 unit tests
-- Nine migrations with RLS forced on every table, 28 pgTAP tests
+- Pure-TypeScript analytics core: 139 unit tests, including property-based ones
+- Fourteen migrations, RLS forced on every table, 32 pgTAP tests with structural
+  guards that fail the build if a new table lacks a policy
 - Email/password + magic-link auth with route protection
-- Logging an activity writes to a normalised domain table; triggers project it
-  into the measurement spine and rebuild the affected rollups
+- Logging writes to a normalised domain table; triggers project it into the
+  measurement spine and rebuild the affected rollups
+- Nightly Edge Function computes cross-domain correlations with FDR control
+- AI analyst reaches data only through typed accessors, and any figure it states
+  is checked against the evidence before the answer is shown
 
-Not yet built: Finance/Languages entry UI, integrations, the AI layer, and the
-scheduled cross-domain correlation job. See [07 Scope & Roadmap](docs/07-scope-and-roadmap.md).
+Deferred: multi-currency FX, recurring transactions, push notifications, and the
+OAuth integrations. See [07 Scope & Roadmap](docs/07-scope-and-roadmap.md#5-what-changed-during-the-build).
 
 ## Running it locally
 
@@ -36,7 +40,16 @@ npm run web                               # or: npx expo start --ios
 
 Sign in with `demo@lifeledger.dev` / `demo-password-1234` if you seeded the sample data.
 
-`npm run verify` runs typecheck, lint, tests and the dependency check.
+`npm run verify` runs typecheck, lint, tests, the dependency check, and the edge-copy freshness check.
+
+The Ask screen needs an Anthropic key:
+
+```bash
+npx supabase secrets set ANTHROPIC_API_KEY=sk-ant-...
+```
+
+Without one it reports itself unconfigured rather than failing oddly. `{"dry_run": true}` on the
+`ai-analyst` function exercises every tool accessor without calling a model.
 
 ## Stack
 

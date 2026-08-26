@@ -129,3 +129,37 @@ suite('supporting evidence', () => {
     }
   });
 });
+
+suite('stock metrics', () => {
+  // Net worth and body weight carry their last value forward: a weekly
+  // snapshot is complete data, and a carried value trivially satisfies a
+  // streak. Rules that assume daily logging must not fire on them.
+  const stock = (values: readonly (number | null)[]) =>
+    build(values, '2026-01-01', {
+      slug: 'finance.net_worth_minor', displayName: 'Net worth',
+      missingPolicy: 'carry_forward', dailyAggregation: 'last', periodAggregation: 'last',
+    });
+
+  const weekly = Array.from({ length: 180 }, (_, i) => (i % 7 === 0 ? 100_000 + i * 500 : null));
+
+  it('does not call weekly balance snapshots "barely logged"', () => {
+    const series = stock(weekly);
+    const ids = evaluateRules({ current: series, previous: series, longWindow: series })
+      .map((i) => i.id);
+    expect(ids.some((id) => id.startsWith('coverage'))).toBe(false);
+  });
+
+  it('does not award a streak for a value that carries forward', () => {
+    const series = stock(weekly);
+    const ids = evaluateRules({ current: series, previous: series, longWindow: series })
+      .map((i) => i.id);
+    expect(ids.some((id) => id.startsWith('streak'))).toBe(false);
+  });
+
+  it('still reports a real trend in a stock metric', () => {
+    const series = stock(weekly);
+    const ids = evaluateRules({ current: series, previous: series, longWindow: series })
+      .map((i) => i.provenance);
+    expect(ids).toContain('trend');
+  });
+});

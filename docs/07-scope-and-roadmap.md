@@ -1,5 +1,9 @@
 # 07 — Scope & Roadmap
 
+> **Status (August 2026):** all eighteen phases are built. What shipped differs
+> from this plan in a few places, each recorded below under
+> [§5 What changed during the build](#5-what-changed-during-the-build).
+
 ## 1. MVP definition
 
 **The MVP is the smallest build in which longitudinal data becomes visibly valuable.** That is the actual
@@ -101,6 +105,24 @@ TODO placeholder.
 | 16 | Cross-domain analytics | Correlation engine, scheduled job, scatter views, deterministic insight rules | FDR control verified against a synthetic null dataset: a pure-noise dataset must yield zero "notable" findings |
 | 17 | Integrations | Provider interface + first two (Apple Health, GitHub) | Re-sync is idempotent; imported data is visually and statistically distinguishable |
 | 18 | AI layer | Edge Function, tool-use over typed analytics, provenance, audit trail | Adversarial prompts cannot elicit a number absent from the tool results |
+
+---
+
+## 5. What changed during the build
+
+The plan held up; these are the deviations worth recording.
+
+| Planned | Built | Why |
+|---|---|---|
+| Integrations deferred entirely | Interface + a working CSV provider | A provider needing no third-party credentials could ship and be tested today, and it exercises the same seam an OAuth provider will use. Apple Health, Health Connect, Strava and GitHub are listed as unavailable rather than shown as dead buttons. |
+| Correlations client-side at first | Scheduled Edge Function from the start | The matrix is O(m²·lags). Once the real number of pairs was visible there was no version of this worth running on a phone. |
+| Analytics duplicated for the Edge runtime | Generated copy, verified in CI | The Edge Runtime container cannot see `src/`. `scripts/sync-edge-analytics.mjs` generates `supabase/functions/_shared` and `npm run verify` fails if it is stale, so the formulas still exist in exactly one place. |
+| Light theme after MVP | Shipped in Phase 4 | Directed during the design review. |
+| Finance in Phase 14, after MVP | Same, but net worth reached the dashboard earlier | The projection trigger was cheap once accounts existed. |
+
+Deferred and still not built: multi-currency FX rates, recurring-transaction
+automation, bulk import beyond CSV, push notifications, widgets, real-time
+subscriptions, a local SQLite mirror, and user-defined custom metrics.
 
 ---
 
