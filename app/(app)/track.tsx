@@ -1,42 +1,53 @@
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { Play, Square, Plus, Trash2 } from 'lucide-react-native';
+import { Play, Square, Plus } from 'lucide-react-native';
 import { Screen } from '@/components/layout/Screen';
 import { Grid } from '@/components/layout/Grid';
 import { Panel } from '@/components/ui/Panel';
 import { Text } from '@/components/ui/Text';
 import { useTimerStore } from '@/stores/timer';
-import { useDraftStore } from '@/stores/drafts';
-import { formatFor } from '@/features/dashboard/format';
-import { getMetric } from '@/analytics/registry';
+import { useLogEntry, type QuickAction } from '@/features/track/useLogEntry';
 import { formatDuration } from '@/lib/format';
+import { userMessageOf } from '@/lib/errors';
 import { palette } from '@/design/tokens';
 import { useTheme } from '@/design/theme';
+import type { DomainId } from '@/analytics/types';
 
-const TIMED: readonly { slug: string; label: string }[] = [
-  { slug: 'work.deep_work_s', label: 'Deep work' },
-  { slug: 'work.billable_s', label: 'Billable work' },
-  { slug: 'work.meeting_s', label: 'Meeting' },
-  { slug: 'learning.study_s', label: 'Study' },
+interface TimerOption {
+  readonly key: string;
+  readonly label: string;
+  readonly domain: DomainId;
+  readonly toAction: (seconds: number) => QuickAction;
+}
+
+const TIMERS: readonly TimerOption[] = [
+  { key: 'deep', label: 'Deep work', domain: 'work',
+    toAction: (s) => ({ kind: 'work', seconds: s, flavour: 'deep' }) },
+  { key: 'billable', label: 'Billable work', domain: 'work',
+    toAction: (s) => ({ kind: 'work', seconds: s, flavour: 'billable' }) },
+  { key: 'meeting', label: 'Meeting', domain: 'work',
+    toAction: (s) => ({ kind: 'work', seconds: s, flavour: 'meeting' }) },
+  { key: 'study', label: 'Study', domain: 'learning',
+    toAction: (s) => ({ kind: 'study', seconds: s }) },
 ];
 
-const QUICK: readonly { slug: string; label: string; value: number; display: string }[] = [
-  { slug: 'fitness.workouts', label: 'Workout', value: 1, display: '+1 workout' },
-  { slug: 'nutrition.protein_g', label: 'Protein', value: 40, display: '+40 g protein' },
-  { slug: 'nutrition.energy_kcal', label: 'Meal', value: 650, display: '+650 kcal' },
-  { slug: 'sleep.duration_s', label: 'Sleep', value: 7.5 * 3600, display: '7h 30m sleep' },
-  { slug: 'wellbeing.mood', label: 'Mood 8', value: 8, display: 'Mood 8/10' },
-  { slug: 'wellbeing.focus', label: 'Focus 7', value: 7, display: 'Focus 7/10' },
+const QUICK: readonly { key: string; label: string; domain: DomainId; action: QuickAction }[] = [
+  { key: 'workout', label: 'Workout', domain: 'fitness', action: { kind: 'workout' } },
+  { key: 'sleep', label: '7h 30m sleep', domain: 'sleep', action: { kind: 'sleep', hours: 7.5 } },
+  { key: 'mood', label: 'Mood 8/10', domain: 'wellbeing', action: { kind: 'wellbeing', mood: 8 } },
+  { key: 'focus', label: 'Focus 7/10', domain: 'wellbeing', action: { kind: 'wellbeing', focus: 7 } },
+  { key: 'work30', label: '30m deep work', domain: 'work',
+    action: { kind: 'work', seconds: 1800, flavour: 'deep' } },
+  { key: 'study30', label: '30m study', domain: 'learning', action: { kind: 'study', seconds: 1800 } },
 ];
 
 export default function TrackScreen() {
   const { running, start, stop } = useTimerStore();
-  const { entries, add, remove } = useDraftStore();
   const { theme } = useTheme();
+  const log = useLogEntry();
   const [elapsed, setElapsed] = useState(0);
+  const [confirmation, setConfirmation] = useState<string | null>(null);
 
-  // Ticks only while a timer runs. The clock is read inside the interval, not
-  // during render, so the component stays pure.
   useEffect(() => {
     if (!running) return;
     const id = setInterval(
@@ -46,32 +57,46 @@ export default function TrackScreen() {
     return () => clearInterval(id);
   }, [running]);
 
-  const handleStart = (slug: string, label: string): void => {
+  const submit = (action: QuickAction, description: string): void => {
+    setConfirmation(null);
+    log.mutate(action, {
+      onSuccess: () => setConfirmation(`${description} logged`),
+    });
+  };
+
+  const handleStart = (option: TimerOption): void => {
     setElapsed(0);
-    start(slug, label);
+    setConfirmation(null);
+    start(option.key, option.label);
   };
 
   const handleStop = (): void => {
     const result = stop();
     setElapsed(0);
-    if (result && result.seconds > 0) add(result.metricSlug, result.seconds);
+    if (!result || result.seconds < 1) return;
+    const option = TIMERS.find((t) => t.key === result.metricSlug);
+    if (!option) return;
+    submit(option.toAction(result.seconds), `${option.label} · ${formatDuration(result.seconds)}`);
   };
+
+  const colour = (domain: DomainId): string => palette.domain[domain][theme];
 
   return (
     <Screen title="Track" subtitle="Log an activity in seconds">
       <View className="mb-3">
         <Panel
           title="Timer"
-          footnote="Entries are held on this device. Syncing to your account arrives with the Supabase backend."
+          footnote="Saved to your ledger. Statistics update as soon as it lands."
         >
           {running ? (
             <View className="items-center gap-3 py-2">
               <Text variant="micro" className="text-text-tertiary">{running.label}</Text>
               <Text variant="displayLg" numeric className="text-text-primary">
-                {formatDuration(running ? elapsed : 0, { style: 'clock' })}
+                {formatDuration(elapsed, { style: 'clock' })}
               </Text>
               <Pressable
                 onPress={handleStop}
+                accessibilityRole="button"
                 className="min-h-[44px] flex-row items-center gap-2 rounded-md bg-semantic-negative px-5 py-3"
               >
                 <Square size={15} color="#fff" fill="#fff" />
@@ -80,17 +105,14 @@ export default function TrackScreen() {
             </View>
           ) : (
             <Grid columns={4} gap={8}>
-              {TIMED.map((t) => (
+              {TIMERS.map((t) => (
                 <Pressable
-                  key={t.slug}
-                  onPress={() => handleStart(t.slug, t.label)}
+                  key={t.key}
+                  onPress={() => handleStart(t)}
+                  accessibilityRole="button"
                   className="min-h-[44px] flex-row items-center justify-center gap-2 rounded-md border border-border-default bg-bg-raised px-3 py-3"
                 >
-                  <Play
-                    size={13}
-                    color={palette.domain[getMetric(t.slug).domainId][theme]}
-                    fill={palette.domain[getMetric(t.slug).domainId][theme]}
-                  />
+                  <Play size={13} color={colour(t.domain)} fill={colour(t.domain)} />
                   <Text variant="label" className="text-text-primary">{t.label}</Text>
                 </Pressable>
               ))}
@@ -104,51 +126,38 @@ export default function TrackScreen() {
           <Grid columns={3} gap={8}>
             {QUICK.map((q) => (
               <Pressable
-                key={q.slug + q.value}
-                onPress={() => add(q.slug, q.value)}
+                key={q.key}
+                onPress={() => submit(q.action, q.label)}
+                disabled={log.isPending}
+                accessibilityRole="button"
                 className="min-h-[44px] flex-row items-center gap-2 rounded-md border border-border-default bg-bg-raised px-3 py-3"
+                style={{ opacity: log.isPending ? 0.6 : 1 }}
               >
-                <Plus size={14} color={palette.domain[getMetric(q.slug).domainId][theme]} />
-                <Text variant="bodySm" className="text-text-primary">{q.display}</Text>
+                <Plus size={14} color={colour(q.domain)} />
+                <Text variant="bodySm" className="text-text-primary">{q.label}</Text>
               </Pressable>
             ))}
           </Grid>
         </Panel>
       </View>
 
-      <Panel
-        title={`Logged this session (${entries.length})`}
-        footnote="Held locally on this device until the backend lands"
-      >
-        {entries.length === 0 ? (
-          <View className="py-6 items-center">
-            <Text variant="body" className="text-text-secondary">Nothing logged yet.</Text>
-            <Text variant="caption" className="mt-1 text-text-tertiary">
-              Start a timer above, or use a quick add.
-            </Text>
-          </View>
-        ) : (
-          entries.map((e) => (
-            <View
-              key={e.id}
-              className="flex-row items-center justify-between border-b border-border-subtle py-2.5 last:border-b-0"
-            >
-              <View>
-                <Text variant="bodySm" className="text-text-primary">
-                  {getMetric(e.metricSlug).displayName}
-                </Text>
-                <Text variant="micro" className="text-text-tertiary">{e.date}</Text>
-              </View>
-              <View className="flex-row items-center gap-3">
-                <Text variant="bodySm" numeric className="text-text-primary">
-                  {formatFor(e.metricSlug)(e.value)}
-                </Text>
-                <Pressable onPress={() => remove(e.id)} className="p-2">
-                  <Trash2 size={14} color={palette.text.tertiary[theme]} />
-                </Pressable>
-              </View>
-            </View>
-          ))
+      <Panel title="Status">
+        {log.isPending && (
+          <Text variant="bodySm" className="text-text-secondary">Saving…</Text>
+        )}
+        {log.isError && (
+          <Text variant="bodySm" className="text-semantic-negative">
+            {userMessageOf(log.error)}
+          </Text>
+        )}
+        {confirmation && !log.isPending && !log.isError && (
+          <Text variant="bodySm" className="text-semantic-positive">{confirmation}</Text>
+        )}
+        {!log.isPending && !log.isError && !confirmation && (
+          <Text variant="bodySm" className="text-text-tertiary">
+            Nothing logged this session yet. Everything you log here is written to your ledger
+            and feeds the statistics immediately.
+          </Text>
         )}
       </Panel>
     </Screen>

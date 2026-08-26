@@ -11,8 +11,32 @@ use it, so history is a first-class concern everywhere.
 
 ## Status
 
-**Design phase.** No application code yet. The foundation is specified in [`docs/`](docs/README.md) and is
-awaiting review before implementation begins.
+**Phases 1–3 complete.** Running on iOS and web from one codebase, reading real analytics out of
+PostgreSQL. Design is specified in [`docs/`](docs/README.md).
+
+- Universal Expo app: dashboard, statistics, goals, insights and tracking
+- In-house chart kit on `react-native-svg` + d3 — one implementation, three platforms
+- Pure-TypeScript analytics core, 100 unit tests
+- Nine migrations with RLS forced on every table, 28 pgTAP tests
+- Email/password + magic-link auth with route protection
+- Logging an activity writes to a normalised domain table; triggers project it
+  into the measurement spine and rebuild the affected rollups
+
+Not yet built: Finance/Languages entry UI, integrations, the AI layer, and the
+scheduled cross-domain correlation job. See [07 Scope & Roadmap](docs/07-scope-and-roadmap.md).
+
+## Running it locally
+
+```bash
+npm install
+npx supabase start                        # Docker required
+npx tsx scripts/seed-local-user.ts        # optional: 540 days of sample history
+npm run web                               # or: npx expo start --ios
+```
+
+Sign in with `demo@lifeledger.dev` / `demo-password-1234` if you seeded the sample data.
+
+`npm run verify` runs typecheck, lint, tests and the dependency check.
 
 ## Stack
 
