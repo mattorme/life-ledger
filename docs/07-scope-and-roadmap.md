@@ -119,6 +119,8 @@ The plan held up; these are the deviations worth recording.
 | Analytics duplicated for the Edge runtime | Generated copy, verified in CI | The Edge Runtime container cannot see `src/`. `scripts/sync-edge-analytics.mjs` generates `supabase/functions/_shared` and `npm run verify` fails if it is stale, so the formulas still exist in exactly one place. |
 | Light theme after MVP | Shipped in Phase 4 | Directed during the design review. |
 | Finance in Phase 14, after MVP | Same, but net worth reached the dashboard earlier | The projection trigger was cheap once accounts existed. |
+| One Track screen | Track is a hub with five modes | Quick add, Work, Workout, Meal and Language each need a different shape of form. Cramming them into one surface, or spending five tab slots on them, would both have been worse. |
+| Settings not planned | Added | Theme, CSV import, the integration list and sign-out needed a home. It is a route rather than a tab, since a phone should not spend a tab slot on it. |
 
 Deferred and still not built: multi-currency FX rates, recurring-transaction
 automation, bulk import beyond CSV, push notifications, widgets, real-time

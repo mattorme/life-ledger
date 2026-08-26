@@ -14,10 +14,12 @@ use it, so history is a first-class concern everywhere.
 **All eighteen phases built.** Running on iOS and web from one codebase, reading real analytics
 out of PostgreSQL. Design is specified in [`docs/`](docs/README.md).
 
-- Seven screens: dashboard, statistics, track, finance, goals, insights, ask
+- Eight screens: dashboard, statistics, track, finance, goals, insights, ask, settings
+- Track is a hub: quick add, work sessions against a project, workouts with
+  sets and estimated 1RM, meals with computed macros, language study by skill
 - In-house chart kit on `react-native-svg` + d3 — one implementation, three platforms
-- Pure-TypeScript analytics core: 139 unit tests, including property-based ones
-- Fourteen migrations, RLS forced on every table, 32 pgTAP tests with structural
+- Pure-TypeScript analytics core: 199 unit tests, including property-based ones
+- Fifteen migrations, RLS forced on every table, 32 pgTAP tests with structural
   guards that fail the build if a new table lacks a policy
 - Email/password + magic-link auth with route protection
 - Logging writes to a normalised domain table; triggers project it into the
