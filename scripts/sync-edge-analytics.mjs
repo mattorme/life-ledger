@@ -30,6 +30,7 @@ const FILES = [
   { from: 'src/analytics/core/descriptive.ts', to: 'core/descriptive.ts' },
   { from: 'src/analytics/core/series.ts', to: 'core/series.ts' },
   { from: 'src/analytics/ai/verify.ts', to: 'verify.ts' },
+  { from: 'src/analytics/ai/loop.ts', to: 'loop.ts' },
 ];
 
 // A minimal, self-contained stand-in for the app's types module, which pulls
@@ -123,7 +124,8 @@ for (const file of FILES) {
   const prefix = depth > 0 ? '../'.repeat(depth) : './';
   const rewritten = addExtensions(source)
     .replace(/from '\.\.\/types(\.ts)?'/g, `from '${prefix}types.ts'`)
-    .replace(/from '@\/lib\/date(\.ts)?'/g, `from '${prefix}date.ts'`);
+    .replace(/from '@\/lib\/date(\.ts)?'/g, `from '${prefix}date.ts'`)
+    .replace(/from '\.\/verify(\.ts)?'/g, `from '${prefix}verify.ts'`);
   outputs.set(file.to, HEADER + rewritten);
 }
 
