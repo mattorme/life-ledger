@@ -43,3 +43,6 @@ coverage/
 npm-debug.*
 yarn-error.*
 *.log
+
+# Scaffold leftovers
+.scaffold/
