@@ -65,7 +65,37 @@ That is the requirement "extensible without redesigning the database", satisfied
 
 ---
 
-## 4. Registry
+## 4. Identity and settings
+
+```sql
+create table public.profiles (
+  id                        uuid primary key references auth.users(id) on delete cascade,
+  display_name              text,
+  timezone                  text    not null default 'Australia/Melbourne',   -- IANA
+  day_start_offset_minutes  int     not null default 0 check (day_start_offset_minutes between 0 and 720),
+  week_starts_on            smallint not null default 1,                      -- ISO: Monday
+  base_currency             char(3) not null default 'AUD',
+  unit_system               text    not null default 'metric'
+                              check (unit_system in ('metric','imperial')),
+  locale                    text    not null default 'en-AU',
+  theme_preference          text    not null default 'system'
+                              check (theme_preference in ('system','light','dark')),
+  enabled_domains           text[]  not null default '{}',   -- optional modules the user opted into
+  onboarded_at              timestamptz,
+  created_at                timestamptz not null default now(),
+  updated_at                timestamptz not null default now()
+);
+```
+
+Created by an `after insert` trigger on `auth.users`, so a profile always exists for a session. Every
+column here is a *presentation or bucketing* setting, never a storage format: changing `unit_system` or
+`base_currency` changes what is displayed, never what is stored. `timezone` and
+`day_start_offset_minutes` feed `compute_local_date` at write time only — changing them affects future
+entries, not history. See [§6 Time](#6-time).
+
+---
+
+## 5. Registry
 
 ```sql
 create table public.domains (
@@ -109,7 +139,7 @@ are the same table with a `user_id`, which is how custom tracking arrives later 
 
 ---
 
-## 5. Time
+## 6. Time
 
 Three columns on every event, and they are not redundant:
 
@@ -146,7 +176,7 @@ Special cases:
 
 ---
 
-## 6. Money, units, and precision
+## 7. Money, units, and precision
 
 - **Money is `bigint` minor units.** `amount_minor bigint NOT NULL`, `currency char(3) NOT NULL`.
   No floats, ever, anywhere in the stack. `src/lib/money.ts` is the only place arithmetic happens and it is
@@ -162,7 +192,7 @@ Special cases:
 
 ---
 
-## 7. The read spine
+## 8. The read spine
 
 ```sql
 create type measurement_source as enum ('manual','timer','derived','imported','estimated');
@@ -230,7 +260,7 @@ is 365 rows, which Postgres groups in under a millisecond. Only if a user's hist
 
 ---
 
-## 8. Domain tables (representative)
+## 9. Domain tables (representative)
 
 Shown in full for two domains to establish the pattern; the rest follow identically.
 
@@ -333,7 +363,7 @@ Projected metrics: `fitness.training_volume_g`, `fitness.working_sets`, `fitness
 
 ---
 
-## 9. Goals
+## 10. Goals
 
 ```sql
 create type goal_kind   as enum ('cumulative_total','target_value','daily_average','streak','reduction');
@@ -378,7 +408,7 @@ is not recoverable from the goal row alone. Written by a nightly job and on dema
 
 ---
 
-## 10. Derived-result tables
+## 11. Derived-result tables
 
 ```sql
 create table public.projections (
@@ -429,7 +459,7 @@ every claim can be expanded into the numbers behind it.
 
 ---
 
-## 11. Operational tables
+## 12. Operational tables
 
 - `integration_connections` — provider, status, scopes, `last_synced_at`; **tokens live in Supabase Vault,
   never in a user-readable table**.
@@ -444,7 +474,7 @@ every claim can be expanded into the numbers behind it.
 
 ---
 
-## 12. Row Level Security
+## 13. Row Level Security
 
 Every table in `public` has RLS **enabled and forced**, with `user_id` as the tenancy key.
 
@@ -490,7 +520,7 @@ bulk import; `local_date` is stable when the profile timezone changes.
 
 ---
 
-## 13. Read API surface
+## 14. Read API surface
 
 The client never assembles a dashboard from a dozen round trips.
 
@@ -508,7 +538,7 @@ All are `security invoker`, so RLS applies unchanged. All are typed end to end v
 
 ---
 
-## 14. Missing data — an explicit policy, not an accident
+## 15. Missing data — an explicit policy, not an accident
 
 Absence means different things per metric and the engine must not guess:
 

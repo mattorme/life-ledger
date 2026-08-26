@@ -52,7 +52,7 @@ interface Series {
 
 `value: number | null` rather than `number` is deliberate. Once gaps are silently zero-filled the damage is
 unrecoverable: a month with six unlogged nights reports a false average and a false correlation. The
-missing-data policy from [03 §14](03-data-model.md#14-missing-data--an-explicit-policy-not-an-accident) is
+missing-data policy from [03 §14](03-data-model.md#15-missing-data--an-explicit-policy-not-an-accident) is
 applied once, at `normalise`, and `coverage` travels with the series so every downstream display can state
 its denominator.
 

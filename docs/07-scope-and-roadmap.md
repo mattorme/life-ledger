@@ -12,7 +12,7 @@ ranges, on iOS, Android and web, with their data secured by RLS.
 ### In the MVP
 
 - Auth: email/password + magic link; session persistence; protected routes
-- Design system, chart kit, navigation shells (native tabs / web sidebar)
+- Design system with **light and dark themes**, chart kit, navigation shells (native tabs / web sidebar)
 - Full database schema, RLS on every table, generated types, pgTAP tests
 - Generic metric infrastructure: registry, `measurements` spine, rollups, projection triggers
 - **Work**, **Fitness**, **Nutrition** tracking end to end, with timers and quick-add
@@ -38,7 +38,6 @@ Listed so they cannot arrive by accident. Each is deferred for a stated reason, 
 | Recurring-transaction automation | Rules table exists; the materialiser is post-MVP. |
 | CSV/bulk import, data export | Export ships with Finance (Phase 10); import is later. |
 | Push notifications, reminders, widgets, watch apps, Live Activities | None affect the data model. |
-| Light theme | Tokens ready, ships after MVP. |
 | User-defined custom metrics UI | Schema supports it; the builder UI is post-MVP. |
 | Real-time subscriptions | Single-user data; polling and cache invalidation are sufficient. |
 | Local SQLite mirror, background sync, conflict-resolution UI | Deliberate — see [R7](01-requirements-analysis.md#r7--offline-scope-creep). |
@@ -62,7 +61,7 @@ TODO placeholder.
 | 1 | Project setup | Expo scaffold, TypeScript strict, ESLint/Prettier, Vitest + jest-expo, CI, versions pinned in `docs/09-versions.md` | Empty app runs on iOS, Android and web from one command; CI green |
 | 2 | Database schema | All migrations, RLS, indexes, triggers, rollups, seed data, generated types | `supabase db reset` clean; pgTAP RLS + rollup tests pass; a cross-user read is proven impossible |
 | 3 | Authentication | Email/password, magic link, session persistence, route protection, deep-link callback | Sign-up → verify → sign-in → refresh → sign-out works on all three platforms |
-| 4 | Design system + charts | Tokens, primitives, chart kit, layout shells | Component gallery route renders every primitive and chart on all three platforms |
+| 4 | Design system + charts | Dual-theme tokens, primitives, chart kit, layout shells, theme switching | Component gallery renders every primitive and chart on all three platforms **in both themes**; the token contrast test passes for both |
 | 5 | Navigation | Route tree, native tabs, web sidebar, command palette | Same URLs on web resolve to the same screens on native |
 
 ### M2 · Tracking core

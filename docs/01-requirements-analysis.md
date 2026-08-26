@@ -38,7 +38,7 @@ stale or permanently refreshing.
 **Resolution:** incrementally maintained **rollup tables** (`daily_metric_rollups`) updated by
 statement-level triggers, which give MV read performance with O(rows touched) maintenance. Plain
 (non-materialised) views are still used for convenience and typing. This is a deliberate deviation from
-the brief and is called out again in [03](03-data-model.md#7-rollups-instead-of-materialised-views).
+the brief and is called out again in [03](03-data-model.md#rollups-instead-of-materialised-views).
 
 ### R3 — Charting is the weakest link in "universal"
 Every mature RN charting library is native-first (Skia) or web-first (SVG/Canvas). Skia on web means
@@ -59,7 +59,7 @@ a user who later changes their timezone setting would see history silently rewri
 **Resolution:** every event stores **both** `occurred_at timestamptz` (the true instant) **and**
 `local_date date` (the day it belongs to, frozen at write time from the then-current timezone and the
 user's configurable day-start offset). `local_date` is the grain for all rollups. History never moves.
-See [03](03-data-model.md#5-time).
+See [03](03-data-model.md#6-time).
 
 ### R5 — Correlation mining will produce confident nonsense
 The brief lists ~11 example correlations, but the real system will have 40+ correlatable metrics — roughly
@@ -103,27 +103,29 @@ Work proceeds on these defaults. Each is cheap to change *now* and expensive to 
 
 | # | Ambiguity | Default taken | Cost to change later |
 |---|---|---|---|
-| A1 | The design reference (`designprompts.dev/enterprise`, internally "Corporate Trust") is **light mode**, marketing-page oriented, with isometric 3D transforms and blurred gradient orbs. The brief demands **dark-first, dense, non-SaaS-looking**. | Adopt the reference's *system* — token centralisation, indigo→violet brand signature, Plus Jakarta Sans, lucide icons, focus-ring/contrast/44px rules, restrained micro-interactions — and invert it to a dark analytical surface ramp at higher density. Drop the isometric transforms and blur orbs from the app shell; keep a restrained version for the public web landing/auth pages only. Full rationale in [06](06-design-system.md#2-reconciling-the-reference-with-the-brief). | Low |
+| A1 | The design reference (`designprompts.dev/enterprise`, internally "Corporate Trust") is **light mode**, marketing-page oriented, indigo/violet, with isometric 3D transforms and blurred gradient orbs. The brief demands **dark-first, dense, non-SaaS-looking**. | **Resolved with the user.** Ship **light and dark as co-equal first-class themes**, both in MVP. Replace the indigo/violet identity with a **tech blue** one (`#2563EB` → `#22D3EE`). Adopt the reference's *system* — token centralisation, Plus Jakarta Sans, lucide icons, focus-ring/contrast/44px rules, restrained micro-interactions — at higher density. Drop the isometric transforms and blur orbs entirely. Full rationale in [06](06-design-system.md#2-reconciling-the-reference-with-the-brief). | Low |
 | A2 | Personal single-user tool, or multi-tenant product? | Build multi-tenant-capable (RLS from day one, no user-count assumptions) but design the UX for one person's own data. No sharing, teams or coaching. | Low if decided now, high after Phase 6 |
-| A3 | Multi-currency? | One `base_currency` per user in MVP. Schema stores `amount_minor` + `currency` + optional `fx_rate_to_base` snapshot on every money row, so multi-currency is additive. No FX rate feed in MVP. | Low (schema is ready) |
-| A4 | Metric vs imperial | Store canonical SI only (grams, metres, millilitres, seconds, kcal, minor currency units). Convert at the display boundary from `profiles.unit_system`. Never store a converted value. | High if violated |
-| A5 | When does "today" end? | User-configurable `day_start_offset_minutes` (default 0, common value 240 = 4am) so a 01:30 gym session counts to the previous day. Sleep sessions are always assigned to the **wake** date. | Medium |
+| A3 | Multi-currency? | Base currency is **AUD**. One `base_currency` per user; schema stores `amount_minor` + `currency` + a snapshotted `fx_rate_to_base` on every money row, so multi-currency is additive. No FX rate feed in MVP. | Low (schema is ready) |
+| A4 | Metric vs imperial | **Metric.** Store canonical SI only (grams, metres, millilitres, seconds, kcal, minor currency units). Convert at the display boundary from `profiles.unit_system`. Never store a converted value. | High if violated |
+| A5 | When does "today" end? | Timezone is **Australia/Melbourne**. User-configurable `day_start_offset_minutes` (default 0, common value 240 = 4am) so a 01:30 gym session counts to the previous day. Sleep sessions are always assigned to the **wake** date. | Medium |
 | A6 | Health data source | Manual entry only in MVP. HealthKit/Health Connect are Phase 16 behind the integration interface. No medical claims anywhere, no diagnosis, no "healthy range" language. | Low |
 | A7 | Auth providers | Email/password + magic link in MVP. Google OAuth on web. Apple Sign-In deferred until a paid Apple Developer account exists (it is mandatory for App Store submission if any third-party OAuth ships, so this is coupled to release, not to development). | Low |
 | A8 | Where does web deploy? | Expo Router `output: 'single'` (client-rendered SPA) — the entire app is behind auth, so SSR buys nothing and costs a lot of React-Native-Web friction. Static hosting on EAS Hosting or Vercel. | Medium |
 | A9 | AI model + budget | Claude via a Supabase Edge Function, `claude-sonnet-5` default with `claude-opus-5` for deep monthly reviews. Tool-use against typed analytics accessors only. Rate-limited per user. | Low |
 | A10 | Test bar | 100% branch coverage on `src/analytics` and `src/lib` (money, dates, units, percentages, projections, statistics — all of it pure). Component tests only for entry forms and empty/error states. No E2E in MVP. | Low |
 
-### Blocking questions
+### Blocking questions — resolved
 
-Only these genuinely block work, and only from Phase 2 onward:
+1. **Design direction** → dashboard-heavy, **both light and dark themes** as first-class citizens, **tech
+   blue** rather than indigo/violet. Light mode consequently moves *into* the MVP (Phase 4) rather than
+   trailing it, and every chart colour now needs a validated value in both themes. See
+   [06](06-design-system.md).
+2. **Supabase** → **local first** (`supabase start`). All migrations, RLS and pgTAP tests run against a
+   local Postgres; a cloud project can be linked later with no rework.
+3. **Defaults** → **AUD**, **Australia/Melbourne**, **metric**. These are per-user profile columns, so they
+   affect seeds, fixtures and onboarding defaults only.
 
-1. **Supabase project** — cloud project + credentials, or local-only (`supabase start`) for now?
-2. **Currency and timezone** for the primary user, to seed sensible defaults.
-3. **A1 confirmation** — is the dark-first inversion of the reference style what you want, or would you
-   rather the app match the reference's light aesthetic literally?
-
-Everything before Phase 2 (scaffold, design system, tokens, analytics core) can proceed without answers.
+Nothing is currently blocking.
 
 ---
 

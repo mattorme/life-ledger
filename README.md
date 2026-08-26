@@ -20,6 +20,8 @@ Expo · React Native · React Native Web · Expo Router · TypeScript (strict) �
 Supabase (Postgres + Auth + Edge Functions) · TanStack Query · Zustand · Zod · React Hook Form · date-fns ·
 an in-house chart kit on `react-native-svg` + d3 scales
 
+Tech-blue design language with **light and dark themes as co-equal first-class citizens**.
+
 ## Documentation
 
 Start with [`docs/README.md`](docs/README.md).
@@ -45,3 +47,8 @@ Start with [`docs/README.md`](docs/README.md).
 4. **One codebase.** ~85–90% shared between web and native; divergence only where it genuinely improves the
    experience.
 5. **Your data is yours.** Row Level Security on every table, enforced by the database and verified in CI.
+
+## Defaults
+
+AUD · Australia/Melbourne · metric · local Supabase for development. All are per-user profile settings,
+not storage formats — see [03 §4](docs/03-data-model.md#4-identity-and-settings).
