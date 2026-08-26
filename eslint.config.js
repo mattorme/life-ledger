@@ -3,7 +3,16 @@ const expo = require('eslint-config-expo/flat');
 module.exports = [
   ...expo,
   {
-    ignores: ['dist/*', '.expo/*', 'node_modules/*', 'src/design/theme.css'],
+    ignores: [
+      'dist/*',
+      '.expo/*',
+      'node_modules/*',
+      'src/design/theme.css',
+      // Generated, not authored.
+      'src/types/database.ts',
+      'supabase/.temp/**',
+      'supabase/.branches/**',
+    ],
   },
   {
     files: ['**/*.ts', '**/*.tsx'],

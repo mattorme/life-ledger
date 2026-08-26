@@ -28,6 +28,7 @@ android/
 # Supabase
 supabase/.branches/
 supabase/.temp/
+supabase/.env
 
 # Testing / build output
 coverage/
