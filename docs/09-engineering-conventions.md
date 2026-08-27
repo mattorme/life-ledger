@@ -58,10 +58,10 @@ design against that produced real cuts, not cosmetic ones. Each is applied in th
 | Six projection methods in the engine | **Three** in MVP (`linear`, `rate`, `compound`). `ewma` and `saturating` arrive with the domains that need them; `seasonal_naive` is dropped until something asks for it | The other three serve post-MVP domains. The interface stays open, so adding one is a file. |
 | `sync_mutations` table for server-side dedupe | **Removed** | Client-generated UUID primary keys plus upsert already make replays idempotent. A second mechanism for the same guarantee is duplication. |
 | Generic `audit_log` trigger on every user table | Audit on **`transactions`, `goals` and edited `measurements`** only | Auditability was required for corrections to money and commitments. Doubling write volume across every table to log a changed workout note is cost without a reader. Extending it later is one line per table. |
-| `projections` table with `inputs_fingerprint` caching | **Computed on demand**; the table arrives in Phase 14 with Finance | A regression over 365 rollup rows takes microseconds. Persisting it is a cache for a problem we do not have. The table returns when projection *history* becomes a chartable feature, which is a Finance concern. |
+| `projections` table with `inputs_fingerprint` caching | **Computed on demand**, and still is | A regression over 365 rollup rows takes microseconds. Persisting it is a cache for a problem we do not have. It becomes worth building only when projection *history* is itself a feature — see [05 §6](05-projections-engine.md#6-computation-and-storage). |
 | Nightly cron writing `goal_snapshots` | Snapshot written **on goal view and on goal mutation**, idempotent per `(goal, date)` | Removes pg_cron from the MVP entirely. Same data, no scheduler. |
-| LTTB downsampling in the chart kit | **Server-side bucketing** by range length; LTTB deferred to Phase 13 | Bucketing solves it until a user has years of data. Ship the simple thing. |
-| `Cmd+K` command palette in Phase 5 | Moved to Phase 12 | It is a power feature over a statistics workspace that does not exist yet in Phase 5. |
+| LTTB downsampling in the chart kit | Bucketing first, LTTB later | Bucketing carried the first release; LTTB landed once a chart had years of data behind it. Its test shows why it was worth doing: a lone spike survives LTTB and is dropped by the stride sampling it replaced. |
+| `Cmd+K` command palette early | Deferred, then built | A power feature over a statistics workspace that did not exist yet. Its fuzzy matcher is extracted and tested separately, so 'dpwk finds Deep work' is a test rather than a hope. |
 
 **Kept despite looking heavy**, because each earns its place:
 

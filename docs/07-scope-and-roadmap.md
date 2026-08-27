@@ -34,6 +34,10 @@ were not earning their place against the project's stated preference for simplic
 
 ### Explicitly NOT in the MVP
 
+> **Historical.** This was the MVP boundary as planned. Everything here has since been built except
+> where noted in [§5](#5-what-changed-during-the-build) — the table is kept because the *reasons* for
+> deferring are the useful part.
+
 Listed so they cannot arrive by accident. Each is deferred for a stated reason, not forgotten.
 
 | Deferred | Reason |
@@ -114,7 +118,7 @@ The plan held up; these are the deviations worth recording.
 
 | Planned | Built | Why |
 |---|---|---|
-| Integrations deferred entirely | Interface + a working CSV provider | A provider needing no third-party credentials could ship and be tested today, and it exercises the same seam an OAuth provider will use. Apple Health, Health Connect, Strava and GitHub are listed as unavailable rather than shown as dead buttons. |
+| Integrations deferred entirely | Four built: CSV and GitHub work today, Strava and Apple Health are gated on an external dependency | Providers needing no third-party credentials could ship and be tested immediately, and they exercise the same seam the OAuth ones use. Each gated provider prints the exact command it needs rather than showing a dead button. |
 | Correlations client-side at first | Scheduled Edge Function from the start | The matrix is O(m²·lags). Once the real number of pairs was visible there was no version of this worth running on a phone. |
 | Analytics duplicated for the Edge runtime | Generated copy, verified in CI | The Edge Runtime container cannot see `src/`. `scripts/sync-edge-analytics.mjs` generates `supabase/functions/_shared` and `npm run verify` fails if it is stale, so the formulas still exist in exactly one place. |
 | Light theme after MVP | Shipped in Phase 4 | Directed during the design review. |

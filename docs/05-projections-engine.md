@@ -144,11 +144,11 @@ Enforced in a shared `<ProjectionCard>` / `<ProjectionChart>` rather than left t
 memoised in the TanStack Query cache for the session and recomputed when the underlying rollups invalidate.
 No projection table, no cache-key bookkeeping, no scheduled job in the MVP.
 
-That changes in **Phase 14**, when projection *history* becomes a feature: "my projected net worth moved up
-$4k this month" is only answerable if past projections were kept. At that point projections are persisted
-with an `inputs_fingerprint` (method + window + hash of the input points), recomputed only on fingerprint
-change, and a change in projected outcome becomes an insight in its own right. The engine's interface does
-not change — only what the caller does with the result.
+Projection *history* is not stored, and so "my projected net worth moved up $4k this month" is not
+answerable today. Making it so means persisting each result with an `inputs_fingerprint` (method +
+window + hash of the input points) and recomputing only on a fingerprint change. The engine's
+interface would not change — only what the caller does with the result. It is not built because
+nothing in the product currently asks the question.
 
 ---
 

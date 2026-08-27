@@ -14,7 +14,7 @@ use it, so history is a first-class concern everywhere.
 **All eighteen phases built.** Running on iOS and web from one codebase, reading real analytics
 out of PostgreSQL. Design is specified in [`docs/`](docs/README.md).
 
-- Eight screens: dashboard, statistics, track, finance, goals, insights, ask, settings
+- Eight screens — dashboard, statistics, track, finance, goals, insights, ask, settings — plus a component gallery
 - Track is a hub: quick add, work sessions against a project, workouts with
   sets and estimated 1RM, meals with computed macros, language study by skill
 - In-house chart kit on `react-native-svg` + d3 — one implementation, three platforms

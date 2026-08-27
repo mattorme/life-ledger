@@ -58,9 +58,10 @@ The rule of thumb: **Postgres reduces, TypeScript reasons.**
 
 ## 3. Expo universal architecture
 
-- **Expo SDK** — latest stable, pinned at scaffold time (`npx create-expo-app@latest`), New Architecture
-  enabled. Versions are deliberately *not* hardcoded in this document; they are resolved and locked in
-  Phase 1 and recorded in `docs/10-versions.md` at that point.
+- **Expo SDK 57** with the New Architecture, React 19.2 and React Native 0.86. Versions are held in
+  lockstep by `npm run check:deps`, which is part of `npm run verify` — installing a package with plain
+  `npm` instead of `expo install` once produced an AsyncStorage build that Expo Go does not ship, and
+  broke token refresh on device.
 - **Expo Router** with typed routes. File-based routing gives real URLs on web for free, which matters for
   a dashboard people bookmark and deep-link into.
 - **React Native Web** via Expo's Metro web build. `output: 'single'` (SPA) — see [A8](01-requirements-analysis.md#3-ambiguities-and-the-default-taken).
@@ -74,28 +75,31 @@ The rule of thumb: **Postgres reduces, TypeScript reasons.**
 
 ```
 app/
-├── _layout.tsx                  Providers: QueryClient, Auth, Theme, Toast
+├── _layout.tsx                  Providers: QueryClient, Theme, Auth
 ├── (auth)/
 │   ├── _layout.tsx              Redirects to (app) if a session exists
-│   ├── sign-in.tsx  sign-up.tsx  magic-link.tsx  callback.tsx
+│   ├── sign-in.tsx              Password + magic link
+│   └── sign-up.tsx
 ├── (app)/
-│   ├── _layout.tsx              NATIVE  → bottom tabs + FAB quick-add
-│   ├── _layout.web.tsx          WEB     → persistent sidebar (+ command palette, Phase 12)
+│   ├── _layout.tsx              NATIVE → bottom tabs
+│   ├── _layout.web.tsx          WEB    → sidebar + ⌘K palette; bottom nav under 1024px
 │   ├── index.tsx                Dashboard
-│   ├── track/
-│   │   ├── index.tsx            Quick-add hub
-│   │   └── [domain].tsx         Domain entry surface
-│   ├── stats/
-│   │   ├── index.tsx            Statistics workspace
-│   │   └── [metric].tsx         Single-metric deep dive
-│   ├── goals/  index.tsx  [id].tsx  new.tsx
-│   ├── insights/index.tsx       Correlations, trends, AI analysis
-│   └── settings/…
-└── +not-found.tsx
+│   ├── stats.tsx                Statistics workspace
+│   ├── track.tsx                Five modes: quick, work, workout, meal, language
+│   ├── finance.tsx              Accounts, cashflow, recurring, FX, projections
+│   ├── goals.tsx                Progress, pace, projected completion
+│   ├── insights.tsx             Rule findings, trends, correlations with scatter
+│   ├── ask.tsx                  The AI analyst
+│   ├── settings.tsx             Theme, reminders, integrations, import
+│   └── gallery.tsx              Component gallery
 ```
 
 Both `_layout` variants render the **same child routes**, so URLs, deep links and route state are
 identical across platforms. Only the navigation chrome differs.
+
+Track became one screen with five modes rather than a route per domain: five tab slots on a phone is
+too many, and the five entry forms have genuinely different shapes. Settings and the gallery are
+routes without tab slots — reachable, but not worth a slot on a phone.
 
 ---
 
@@ -127,7 +131,7 @@ Target: **~85–90% shared**. The split is deliberate, not accidental.
 
 ### What genuinely differs
 
-- **Web only:** sidebar navigation, command palette (`Cmd+K`, Phase 12), keyboard shortcuts, multi-column dashboard
+- **Web only:** sidebar navigation, command palette (`Cmd+K`), keyboard shortcuts, multi-column dashboard
   grid, dense data tables with column sorting, hover tooltips and crosshairs, CSV export.
 - **Native only:** bottom tab bar, thumb-reachable FAB quick-add, swipe-to-edit rows, haptics, sheet-based
   entry forms, live-activity-style running timers, simplified single-column charts.
@@ -229,10 +233,12 @@ life-ledger/
 │   │   ├── fitness/  finance/  nutrition/  learning/  languages/  sleep/  wellbeing/
 │   │   ├── goals/  dashboard/  insights/  onboarding/
 │   ├── analytics/                PURE TS — no react-native, no supabase
-│   │   ├── core/                 aggregate, rolling, streaks, compare, bucket
-│   │   ├── stats/                descriptive, correlation, regression, significance
-│   │   ├── projections/          linear, ewma, rate, compound, saturating, engine
-│   │   ├── domain/               work, fitness, nutrition, finance, learning, sleep rules
+│   │   ├── core/                 series, descriptive, rolling, streaks, compare, downsample
+│   │   ├── stats/                correlation, regression
+│   │   ├── projections/          linear, rate, compound
+│   │   ├── domain/               fitness, nutrition, languages, recurrence
+│   │   ├── insights/             the deterministic rule engine
+│   │   ├── ai/                   the analyst loop and the fabrication guard
 │   │   ├── registry.ts           metric definitions ↔ formulas
 │   │   └── __tests__/
 │   ├── components/
