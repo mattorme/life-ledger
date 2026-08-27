@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { CsvImport } from '@/features/settings/CsvImport';
 import { RemindersPanel } from '@/features/reminders/RemindersPanel';
 import { GitHubConnect } from '@/features/settings/GitHubConnect';
+import { StravaConnect } from '@/features/settings/StravaConnect';
 import { useTheme } from '@/design/theme';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { signOut } from '@/services/supabase/auth';
@@ -63,6 +64,10 @@ export default function SettingsScreen() {
 
       <View className="mb-3">
         <GitHubConnect />
+      </View>
+
+      <View className="mb-3">
+        <StravaConnect />
       </View>
 
       <View className="mb-3">

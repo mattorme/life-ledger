@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(34);
+select plan(36);
 
 -- ------------------------------------------------------------------ setup --
 
@@ -296,6 +296,29 @@ select is(
   9::numeric(20,6),
   'the second import corrects the value'
 );
+
+-- ------------------------------------------------------------------ vault --
+
+-- OAuth tokens are the one class of user data that must never sit in a
+-- readable table: a leaked row would be a working credential on someone
+-- else's service. Only service_role may reach them.
+set local role authenticated;
+
+select throws_ok(
+  $$select public.vault_get_secret('anything')$$,
+  '42501',
+  null,
+  'an authenticated user cannot read integration tokens'
+);
+
+select throws_ok(
+  $$select public.vault_set_secret('anything', 'stolen')$$,
+  '42501',
+  null,
+  'an authenticated user cannot write integration tokens'
+);
+
+set local role postgres;
 
 -- ------------------------------------------------------- structural guarantees --
 

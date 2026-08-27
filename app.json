@@ -13,7 +13,10 @@
       "resizeMode": "contain",
       "backgroundColor": "#0A0E14"
     },
-    "ios": { "supportsTablet": true, "bundleIdentifier": "dev.lifeledger.app" },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "dev.lifeledger.app"
+    },
     "android": {
       "package": "dev.lifeledger.app",
       "adaptiveIcon": {
@@ -27,7 +30,14 @@
       "output": "single",
       "favicon": "./assets/favicon.png"
     },
-    "plugins": ["expo-router", "expo-font", "expo-splash-screen"],
-    "experiments": { "typedRoutes": true }
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-splash-screen",
+      "expo-web-browser"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
   }
 }

@@ -33,6 +33,7 @@ const FILES = [
   { from: 'src/analytics/ai/loop.ts', to: 'loop.ts' },
   { from: 'src/analytics/domain/recurrence.ts', to: 'recurrence.ts' },
   { from: 'src/services/integrations/github.ts', to: 'github.ts' },
+  { from: 'src/services/integrations/strava.ts', to: 'strava.ts' },
 ];
 
 // A minimal, self-contained stand-in for the app's types module, which pulls
