@@ -16,7 +16,15 @@
     "gen:theme": "node scripts/generate-theme-css.mjs",
     "check:deps": "expo install --check",
     "verify": "npm run typecheck && npm run lint && npm run test && npm run check:deps && node scripts/sync-edge-analytics.mjs --check",
-    "sync:edge": "node scripts/sync-edge-analytics.mjs"
+    "sync:edge": "node scripts/sync-edge-analytics.mjs",
+    "db:start": "supabase start",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset",
+    "db:seed": "tsx scripts/seed-local-user.ts",
+    "db:types": "supabase gen types typescript --local > src/types/database.ts",
+    "test:db": "supabase test db",
+    "functions": "supabase functions serve --no-verify-jwt",
+    "correlate": "curl -s -X POST http://127.0.0.1:54341/functions/v1/compute-correlations -H \"Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY\""
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.1",

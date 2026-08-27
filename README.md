@@ -33,11 +33,13 @@ OAuth integrations. See [07 Scope & Roadmap](docs/07-scope-and-roadmap.md#5-what
 
 ## Running it locally
 
+See **[SETUP.md](SETUP.md)** for the full walkthrough. The short version:
+
 ```bash
-npm install
-npx supabase start                        # Docker required
-npx tsx scripts/seed-local-user.ts        # optional: 540 days of sample history
-npm run web                               # or: npx expo start --ios
+npm install && cp .env.example .env
+npm run db:start        # prints the keys to put in .env
+npm run db:seed         # optional: 18 months of sample history
+npm run web
 ```
 
 Sign in with `demo@lifeledger.dev` / `demo-password-1234` if you seeded the sample data.
