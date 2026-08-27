@@ -122,9 +122,23 @@ The plan held up; these are the deviations worth recording.
 | One Track screen | Track is a hub with five modes | Quick add, Work, Workout, Meal and Language each need a different shape of form. Cramming them into one surface, or spending five tab slots on them, would both have been worse. |
 | Settings not planned | Added | Theme, CSV import, the integration list and sign-out needed a home. It is a route rather than a tab, since a phone should not spend a tab slot on it. |
 
-Deferred and still not built: multi-currency FX rates, recurring-transaction
-automation, bulk import beyond CSV, push notifications, widgets, real-time
-subscriptions, a local SQLite mirror, and user-defined custom metrics.
+### The deferred list, closed out
+
+Everything originally deferred has now been built except where an external
+dependency makes it impossible to verify:
+
+| Item | State |
+|---|---|
+| Multi-currency FX | Built. Rates fetched daily and stored per day; a transaction is valued at the rate in force on its own date. Verified against live data. |
+| Recurring transactions | Built. Rules materialise into concrete rows; analytics still never evaluates a rule. Verified idempotent. |
+| Notifications | Built as on-device local reminders. No push service, no device tokens — the schedule never leaves the phone. |
+| GitHub | Built and working. Measures pushes, because the public feed no longer carries commit counts. |
+| Strava | Built. OAuth exchange and refresh happen server-side with tokens in Vault. **Unverified end to end** — it needs a registered Strava application, which is the user's to create. |
+| Apple Health | Built. Reads on device, degrades to a clear message in Expo Go. **Unverified end to end** — HealthKit needs a development build. |
+
+Still not built: Health Connect (the Android counterpart to Apple Health),
+widgets, real-time subscriptions, a local SQLite mirror, and user-defined
+custom metrics.
 
 ---
 

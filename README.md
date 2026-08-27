@@ -18,8 +18,8 @@ out of PostgreSQL. Design is specified in [`docs/`](docs/README.md).
 - Track is a hub: quick add, work sessions against a project, workouts with
   sets and estimated 1RM, meals with computed macros, language study by skill
 - In-house chart kit on `react-native-svg` + d3 — one implementation, three platforms
-- Pure-TypeScript analytics core: 199 unit tests, including property-based ones
-- Fifteen migrations, RLS forced on every table, 32 pgTAP tests with structural
+- Pure-TypeScript analytics core: 263 unit tests, including property-based ones
+- Twenty-four migrations, RLS forced on every table, 36 pgTAP tests with structural
   guards that fail the build if a new table lacks a policy
 - Email/password + magic-link auth with route protection
 - Logging writes to a normalised domain table; triggers project it into the
@@ -28,8 +28,12 @@ out of PostgreSQL. Design is specified in [`docs/`](docs/README.md).
 - AI analyst reaches data only through typed accessors, and any figure it states
   is checked against the evidence before the answer is shown
 
-Deferred: multi-currency FX, recurring transactions, push notifications, and the
-OAuth integrations. See [07 Scope & Roadmap](docs/07-scope-and-roadmap.md#5-what-changed-during-the-build).
+- Recurring transactions, live FX rates, on-device reminders, and four
+  integrations: CSV and GitHub work today; Strava needs an app registration and
+  Apple Health needs a development build, and each says so
+
+Still deferred: Health Connect (Android), and a hosted deployment.
+See [07 Scope & Roadmap](docs/07-scope-and-roadmap.md#5-what-changed-during-the-build).
 
 ## Running it locally
 

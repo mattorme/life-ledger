@@ -9,10 +9,13 @@ import { CsvImport } from '@/features/settings/CsvImport';
 import { RemindersPanel } from '@/features/reminders/RemindersPanel';
 import { GitHubConnect } from '@/features/settings/GitHubConnect';
 import { StravaConnect } from '@/features/settings/StravaConnect';
+import { AppleHealthConnect } from '@/features/settings/AppleHealthConnect';
 import { useTheme } from '@/design/theme';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { signOut } from '@/services/supabase/auth';
-import { AVAILABLE_PROVIDERS, PLANNED_PROVIDERS } from '@/services/integrations/registry';
+import {
+  AVAILABLE_PROVIDERS, CONDITIONAL_PROVIDERS, PLANNED_PROVIDERS,
+} from '@/services/integrations/registry';
 import { palette } from '@/design/tokens';
 import type { ThemePreference } from '@/design/theme';
 
@@ -67,6 +70,10 @@ export default function SettingsScreen() {
       </View>
 
       <View className="mb-3">
+        <AppleHealthConnect />
+      </View>
+
+      <View className="mb-3">
         <StravaConnect />
       </View>
 
@@ -89,6 +96,19 @@ export default function SettingsScreen() {
                 <Text variant="micro" className="text-text-tertiary">{p.description}</Text>
               </View>
               <Text variant="micro" className="text-semantic-positive">Available</Text>
+            </View>
+          ))}
+
+          {CONDITIONAL_PROVIDERS.map((p) => (
+            <View
+              key={p.id}
+              className="flex-row items-center justify-between border-b border-border-subtle py-2.5"
+            >
+              <View className="flex-1 pr-3">
+                <Text variant="bodySm" className="text-text-primary">{p.displayName}</Text>
+                <Text variant="micro" className="text-text-tertiary">{p.description}</Text>
+              </View>
+              <Text variant="micro" className="text-semantic-warning">Needs setup</Text>
             </View>
           ))}
 
