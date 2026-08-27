@@ -15,6 +15,7 @@ import { toChartData } from '@/components/charts/scales';
 import { useAccounts, useCashflow, useCreateAccount, useLogTransaction } from '@/features/finance/useFinance';
 import { useMetricData } from '@/features/metrics/MetricDataProvider';
 import { ProjectionPanel } from '@/features/dashboard/ProjectionPanel';
+import { RecurringPanel } from '@/features/finance/RecurringPanel';
 import { axisFormatFor } from '@/features/dashboard/format';
 import { formatMoney, formatPercent } from '@/lib/format';
 import { money } from '@/lib/money';
@@ -175,6 +176,10 @@ function FinanceContent() {
             ))
           )}
         </Panel>
+      </View>
+
+      <View className="mb-3">
+        <RecurringPanel />
       </View>
 
       <ProjectionPanel width={chartWidth} />
