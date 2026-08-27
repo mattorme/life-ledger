@@ -32,6 +32,7 @@ const FILES = [
   { from: 'src/analytics/ai/verify.ts', to: 'verify.ts' },
   { from: 'src/analytics/ai/loop.ts', to: 'loop.ts' },
   { from: 'src/analytics/domain/recurrence.ts', to: 'recurrence.ts' },
+  { from: 'src/services/integrations/github.ts', to: 'github.ts' },
 ];
 
 // A minimal, self-contained stand-in for the app's types module, which pulls
@@ -117,7 +118,38 @@ export function bucketStart(d: LocalDate, grain: Grain): LocalDate {
 }
 `;
 
-const outputs = new Map([['types.ts', TYPES_SHIM], ['date.ts', DATE_SHIM]]);
+const INTEGRATION_TYPES_SHIM = `${HEADER}
+export interface NormalisedEntry {
+  readonly metricSlug: string;
+  readonly localDate: string;
+  readonly occurredAt: string;
+  readonly value: number;
+  readonly externalId: string;
+}
+
+export interface ImportContext {
+  readonly userId: string;
+  readonly timeZone: string;
+  readonly knownMetricSlugs: ReadonlySet<string>;
+}
+
+export interface IntegrationProvider<TRaw> {
+  readonly id: string;
+  readonly displayName: string;
+  readonly description: string;
+  readonly authKind: string;
+  readonly capabilities: readonly string[];
+  readonly isAvailable: boolean;
+  parse(input: string, ctx: ImportContext): readonly TRaw[];
+  normalise(raw: TRaw, ctx: ImportContext): NormalisedEntry | { readonly skipped: string };
+}
+`;
+
+const outputs = new Map([
+  ['types.ts', TYPES_SHIM],
+  ['date.ts', DATE_SHIM],
+  ['integration-types.ts', INTEGRATION_TYPES_SHIM],
+]);
 
 for (const file of FILES) {
   const source = readFileSync(join(root, file.from), 'utf8');
@@ -126,7 +158,8 @@ for (const file of FILES) {
   const rewritten = addExtensions(source)
     .replace(/from '\.\.\/types(\.ts)?'/g, `from '${prefix}types.ts'`)
     .replace(/from '@\/lib\/date(\.ts)?'/g, `from '${prefix}date.ts'`)
-    .replace(/from '\.\/verify(\.ts)?'/g, `from '${prefix}verify.ts'`);
+    .replace(/from '\.\/verify(\.ts)?'/g, `from '${prefix}verify.ts'`)
+    .replace(/from '\.\/types(\.ts)?'/g, `from '${prefix}integration-types.ts'`);
   outputs.set(file.to, HEADER + rewritten);
 }
 

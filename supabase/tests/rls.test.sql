@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(32);
+select plan(34);
 
 -- ------------------------------------------------------------------ setup --
 
@@ -260,6 +260,41 @@ select is(
     where id = 'ffffffff-0000-0000-0000-000000000003'),
   -5000::bigint,
   'a negative liability balance is accepted'
+);
+
+-- --------------------------------------------------------- import upserts --
+
+-- ON CONFLICT cannot infer a PARTIAL unique index. Both the import key and
+-- the recurrence key were partial, so every upsert against them failed with
+-- 42P10 — the parsers were tested, the writes were not. These assert the
+-- write path itself.
+insert into public.measurements
+  (id, user_id, metric_id, local_date, occurred_at, tz, value, source, external_id)
+select 'a1111111-0000-0000-0000-000000000001',
+       '11111111-1111-1111-1111-111111111111', id, '2026-08-01',
+       '2026-08-01T12:00:00Z', 'UTC', 5, 'imported', 'test:import:2026-08-01'
+  from public.metric_definitions where slug = 'work.hours_s' and user_id is null
+on conflict (user_id, metric_id, external_id) do update set value = excluded.value;
+
+insert into public.measurements
+  (id, user_id, metric_id, local_date, occurred_at, tz, value, source, external_id)
+select 'a1111111-0000-0000-0000-000000000002',
+       '11111111-1111-1111-1111-111111111111', id, '2026-08-01',
+       '2026-08-01T12:00:00Z', 'UTC', 9, 'imported', 'test:import:2026-08-01'
+  from public.metric_definitions where slug = 'work.hours_s' and user_id is null
+on conflict (user_id, metric_id, external_id) do update set value = excluded.value;
+
+select is(
+  (select count(*)::int from public.measurements
+    where external_id = 'test:import:2026-08-01'),
+  1,
+  're-importing the same external id updates rather than duplicating'
+);
+
+select is(
+  (select value from public.measurements where external_id = 'test:import:2026-08-01'),
+  9::numeric(20,6),
+  'the second import corrects the value'
 );
 
 -- ------------------------------------------------------- structural guarantees --
