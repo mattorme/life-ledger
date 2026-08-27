@@ -6,6 +6,8 @@ import { Panel } from '@/components/ui/Panel';
 import { Text } from '@/components/ui/Text';
 import { Button } from '@/components/ui/Button';
 import { CsvImport } from '@/features/settings/CsvImport';
+import { RemindersPanel } from '@/features/reminders/RemindersPanel';
+import { GitHubConnect } from '@/features/settings/GitHubConnect';
 import { useTheme } from '@/design/theme';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { signOut } from '@/services/supabase/auth';
@@ -53,6 +55,14 @@ export default function SettingsScreen() {
             })}
           </View>
         </Panel>
+      </View>
+
+      <View className="mb-3">
+        <RemindersPanel />
+      </View>
+
+      <View className="mb-3">
+        <GitHubConnect />
       </View>
 
       <View className="mb-3">

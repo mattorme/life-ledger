@@ -12,7 +12,7 @@ export default defineConfig({
     environment: 'node',
     coverage: {
       provider: 'v8',
-      include: ['src/analytics/**', 'src/lib/**', 'src/services/integrations/**', 'src/features/command/fuzzy.ts'],
+      include: ['src/analytics/**', 'src/lib/**', 'src/services/integrations/**', 'src/features/command/fuzzy.ts', 'src/features/reminders/schedule.ts'],
       thresholds: { branches: 80, functions: 85, lines: 85, statements: 85 },
     },
   },

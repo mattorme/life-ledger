@@ -1381,6 +1381,50 @@ export type Database = {
           },
         ]
       }
+      reminders: {
+        Row: {
+          created_at: string
+          hour: number
+          id: string
+          is_enabled: boolean
+          label: string
+          minute: number
+          updated_at: string
+          user_id: string
+          weekdays: number[]
+        }
+        Insert: {
+          created_at?: string
+          hour: number
+          id: string
+          is_enabled?: boolean
+          label: string
+          minute?: number
+          updated_at?: string
+          user_id: string
+          weekdays?: number[]
+        }
+        Update: {
+          created_at?: string
+          hour?: number
+          id?: string
+          is_enabled?: boolean
+          label?: string
+          minute?: number
+          updated_at?: string
+          user_id?: string
+          weekdays?: number[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reminders_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sleep_sessions: {
         Row: {
           bedtime: string
