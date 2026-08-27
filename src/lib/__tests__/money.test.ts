@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { assert, integer, property } from 'fast-check';
-import { add, allocate, fromMajor, money, multiply, ratio, subtract, sum, toMajor } from '../money';
+import {
+  add, allocate, convert, fromMajor, money, multiply, ratio, subtract, sum,
+  sumConverted, toMajor,
+} from '../money';
 
 describe('money', () => {
   it('rejects non-integer minor units', () => {
@@ -63,5 +66,46 @@ describe('money', () => {
         ),
       );
     });
+  });
+});
+
+describe('currency conversion', () => {
+  it('leaves an amount in its own currency untouched', () => {
+    const aud = money(10_000, 'AUD');
+    expect(convert(aud, 'AUD', 999)).toBe(aud);
+  });
+
+  it('applies the rate and rounds to whole minor units', () => {
+    // A$100.00 at 0.71849 -> US$71.85, not 71.849
+    expect(convert(money(10_000, 'AUD'), 'USD', 0.71849)).toEqual({ minor: 7185, currency: 'USD' });
+  });
+
+  it('refuses an impossible rate rather than producing a number', () => {
+    expect(() => convert(money(100, 'AUD'), 'USD', 0)).toThrow(/Invalid exchange rate/);
+    expect(() => convert(money(100, 'AUD'), 'USD', -1)).toThrow();
+    expect(() => convert(money(100, 'AUD'), 'USD', NaN)).toThrow();
+  });
+
+  it('sums a mixed-currency set at each row\'s own rate', () => {
+    const total = sumConverted([
+      { amount: money(10_000, 'AUD'), rate: null },
+      { amount: money(5_000, 'USD'), rate: 1.392 },
+    ], 'AUD');
+    expect(total).toEqual({ minor: 10_000 + 6960, currency: 'AUD' });
+  });
+
+  it('returns null when a rate is missing, rather than mis-adding', () => {
+    const total = sumConverted([
+      { amount: money(10_000, 'AUD'), rate: null },
+      { amount: money(5_000, 'JPY'), rate: null },
+    ], 'AUD');
+    expect(total).toBeNull();
+  });
+
+  it('handles an all-base-currency set with no rates at all', () => {
+    expect(sumConverted([
+      { amount: money(100, 'AUD'), rate: null },
+      { amount: money(250, 'AUD'), rate: null },
+    ], 'AUD')).toEqual({ minor: 350, currency: 'AUD' });
   });
 });

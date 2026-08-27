@@ -560,6 +560,33 @@ export type Database = {
           },
         ]
       }
+      fx_rates: {
+        Row: {
+          as_of_date: string
+          base_currency: string
+          fetched_at: string
+          quote_currency: string
+          rate: number
+          source: string
+        }
+        Insert: {
+          as_of_date: string
+          base_currency: string
+          fetched_at?: string
+          quote_currency: string
+          rate: number
+          source?: string
+        }
+        Update: {
+          as_of_date?: string
+          base_currency?: string
+          fetched_at?: string
+          quote_currency?: string
+          rate?: number
+          source?: string
+        }
+        Relationships: []
+      }
       goal_snapshots: {
         Row: {
           as_of_date: string
@@ -1275,6 +1302,85 @@ export type Database = {
           },
         ]
       }
+      recurring_rules: {
+        Row: {
+          account_id: string | null
+          amount_minor: number
+          category_id: string | null
+          created_at: string
+          currency: string
+          description: string
+          end_date: string | null
+          frequency: Database["public"]["Enums"]["recurrence_frequency"]
+          id: string
+          interval: number
+          is_active: boolean
+          materialised_to: string | null
+          occurrence_count: number | null
+          start_date: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          account_id?: string | null
+          amount_minor: number
+          category_id?: string | null
+          created_at?: string
+          currency?: string
+          description: string
+          end_date?: string | null
+          frequency: Database["public"]["Enums"]["recurrence_frequency"]
+          id: string
+          interval?: number
+          is_active?: boolean
+          materialised_to?: string | null
+          occurrence_count?: number | null
+          start_date: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          account_id?: string | null
+          amount_minor?: number
+          category_id?: string | null
+          created_at?: string
+          currency?: string
+          description?: string
+          end_date?: string | null
+          frequency?: Database["public"]["Enums"]["recurrence_frequency"]
+          id?: string
+          interval?: number
+          is_active?: boolean
+          materialised_to?: string | null
+          occurrence_count?: number | null
+          start_date?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recurring_rules_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recurring_rules_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "transaction_categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recurring_rules_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sleep_sessions: {
         Row: {
           bedtime: string
@@ -1518,6 +1624,8 @@ export type Database = {
           is_recurring: boolean
           local_date: string
           occurred_at: string
+          recurrence_date: string | null
+          recurring_rule_id: string | null
           tz: string
           updated_at: string
           user_id: string
@@ -1536,6 +1644,8 @@ export type Database = {
           is_recurring?: boolean
           local_date: string
           occurred_at: string
+          recurrence_date?: string | null
+          recurring_rule_id?: string | null
           tz: string
           updated_at?: string
           user_id: string
@@ -1554,6 +1664,8 @@ export type Database = {
           is_recurring?: boolean
           local_date?: string
           occurred_at?: string
+          recurrence_date?: string | null
+          recurring_rule_id?: string | null
           tz?: string
           updated_at?: string
           user_id?: string
@@ -1571,6 +1683,13 @@ export type Database = {
             columns: ["category_id"]
             isOneToOne: false
             referencedRelation: "transaction_categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transactions_recurring_rule_id_fkey"
+            columns: ["recurring_rule_id"]
+            isOneToOne: false
+            referencedRelation: "recurring_rules"
             referencedColumns: ["id"]
           },
           {
@@ -1884,6 +2003,10 @@ export type Database = {
         Args: { p_at: string; p_offset_minutes?: number; p_tz: string }
         Returns: string
       }
+      fx_rate_on: {
+        Args: { p_base: string; p_date: string; p_quote: string }
+        Returns: number
+      }
       get_metric_catalogue: {
         Args: never
         Returns: {
@@ -2001,6 +2124,13 @@ export type Database = {
         | "ratio"
         | "score"
       missing_policy: "zero" | "carry_forward" | "gap"
+      recurrence_frequency:
+        | "daily"
+        | "weekly"
+        | "fortnightly"
+        | "monthly"
+        | "quarterly"
+        | "yearly"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -2193,6 +2323,14 @@ export const Constants = {
         "score",
       ],
       missing_policy: ["zero", "carry_forward", "gap"],
+      recurrence_frequency: [
+        "daily",
+        "weekly",
+        "fortnightly",
+        "monthly",
+        "quarterly",
+        "yearly",
+      ],
     },
   },
 } as const

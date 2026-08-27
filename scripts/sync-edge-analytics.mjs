@@ -31,6 +31,7 @@ const FILES = [
   { from: 'src/analytics/core/series.ts', to: 'core/series.ts' },
   { from: 'src/analytics/ai/verify.ts', to: 'verify.ts' },
   { from: 'src/analytics/ai/loop.ts', to: 'loop.ts' },
+  { from: 'src/analytics/domain/recurrence.ts', to: 'recurrence.ts' },
 ];
 
 // A minimal, self-contained stand-in for the app's types module, which pulls

@@ -63,3 +63,41 @@ export const ratio = (a: Money, b: Money): number | null => {
   assertSame(a, b);
   return b.minor === 0 ? null : a.minor / b.minor;
 };
+
+/**
+ * Converts between currencies at a given rate.
+ *
+ * The rate must be the one in force on the transaction's own date, not
+ * today's — valuing a March transaction at today's rate silently rewrites
+ * history every time the market moves. Callers get that rate from
+ * `fx_rate_on`, which resolves the latest rate on or before a date.
+ */
+export function convert(amount: Money, toCurrency: string, rate: number): Money {
+  if (amount.currency === toCurrency) return amount;
+  if (!Number.isFinite(rate) || rate <= 0) {
+    throw new Error(`Invalid exchange rate ${rate} for ${amount.currency}->${toCurrency}`);
+  }
+  // Rounded to whole minor units — a fraction of a cent is not money.
+  return money(Math.round(amount.minor * rate), toCurrency);
+}
+
+/**
+ * Sums amounts that may be in different currencies, converting each at its
+ * own rate. Returns null when a rate is missing rather than silently
+ * dropping or mis-adding a row.
+ */
+export function sumConverted(
+  items: readonly { amount: Money; rate: number | null }[],
+  baseCurrency: string,
+): Money | null {
+  let total = 0;
+  for (const item of items) {
+    if (item.amount.currency === baseCurrency) {
+      total += item.amount.minor;
+      continue;
+    }
+    if (item.rate === null) return null;
+    total += convert(item.amount, baseCurrency, item.rate).minor;
+  }
+  return money(total, baseCurrency);
+}
